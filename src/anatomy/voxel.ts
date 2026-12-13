@@ -19,6 +19,8 @@ export interface ChunkMesh {
 export interface CarveOptions {
   /** a safe-ended (non-end-cutting) bur: does not cut below this z (tooth-local) */
   noCutBelowZ?: number;
+  /** only cut where this returns true (e.g. a slow round bur that removes soft carious dentin only) */
+  mask?: (x: number, y: number, z: number) => boolean;
 }
 
 // enamel, dentin, floor, cementum colours (linear-ish sRGB, tuned for the studio look)
@@ -126,6 +128,7 @@ export class VoxelGrid {
         const y = this.origin[1] + j * h;
         for (let i = i0; i <= i1; i++) {
           const x = this.origin[0] + i * h;
+          if (opts.mask && !opts.mask(x, y, z)) continue;
           const pax = x - a[0], pay = y - a[1], paz = z - a[2];
           const t = clamp((pax * bax + pay * bay + paz * baz) / L2, 0, 1);
           const d = Math.hypot(pax - bax * t, pay - bay * t, paz - baz * t) - r;

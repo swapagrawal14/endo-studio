@@ -19,6 +19,8 @@ export const SOURCES = {
   ISO3630: 'ISO 3630-1: Dentistry - Endodontic instruments - Part 1: General requirements (size, taper and colour coding).',
   KUTTLER: 'Kuttler Y. Microscopic investigation of root apexes. J Am Dent Assoc 1955;50:544-552.',
   RUBBERDAM: "Cohen's Pathways of the Pulp, 12th ed., chapter on tooth isolation; Grossman's Endodontic Practice, 14th ed., chapter on isolation of the field.",
+  MARZOUK: 'Marzouk MA, Simonton AL, Gross RD. Operative Dentistry: Modern Theory and Practice. Ishiyaku EuroAmerica, 1985.',
+  MURRAY: 'Murray PE, Smith AJ, Windsor LJ, Mjör IA. Remaining dentine thickness and human pulp responses. Int Endod J 2003;36:33-43.',
 } as const;
 
 export type SourceId = keyof typeof SOURCES;
@@ -43,4 +45,6 @@ export const SOURCE_SHORT: Record<SourceId, string> = {
   ISO3630: 'ISO 3630-1',
   KUTTLER: 'Kuttler 1955',
   RUBBERDAM: 'Cohen / Grossman',
+  MARZOUK: 'Marzouk',
+  MURRAY: 'Murray 2003',
 };
