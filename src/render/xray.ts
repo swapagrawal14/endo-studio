@@ -16,6 +16,8 @@ export interface XrayOverlay {
   fills?: { canalId: string; lengthMm: number; voids: number; overfillMm: number; density?: number; puffMm?: number }[];
   restoration?: 'composite' | 'amalgam' | 'temporary' | 'crown' | null;
   progress?: Record<string, CanalProgress>;
+  /** extra radiopaque/radiolucent drawing (successor bud, MTA, pastes); P maps tooth-local mm to canvas px */
+  draw?: (g: CanvasRenderingContext2D, P: (p: V3) => [number, number], ppm: number, up: number) => void;
 }
 
 export interface XrayCase {
@@ -286,6 +288,8 @@ export function renderRadiograph(canvas: HTMLCanvasElement, s: Session, cs: Xray
     g.fillStyle = 'rgba(255,255,255,0.95)';
     g.beginPath(); g.ellipse(hx, hy, 6, 9, 0, 0, Math.PI * 2); g.fill();
   }
+
+  if (ov.draw) { g.save(); ov.draw(g, P, PPM, up); g.restore(); }
 
   // film grain, exposure falloff, embossed dot, rounded corners
   const im = g.getImageData(0, 0, W, H);

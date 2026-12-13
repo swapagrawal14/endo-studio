@@ -129,6 +129,8 @@ export interface ToothSpec {
   isAnterior: boolean;
   /** neighbour FDI numbers, mesial and distal (null at midline / end of arch) */
   neighbours: [number | null, number | null];
+  /** Optional form factors for primary teeth (pulp-therapy module). Absent = permanent tooth. */
+  primary?: { enamelScale: number; hornScale: number };
 }
 
 /* ------------------------------------------------------------------ */
@@ -402,4 +404,6 @@ export interface ProcedureModule {
   steps: StepDef[];
   /** planned modules list what they will teach */
   roadmap?: string[];
+  /** optional post-op radiograph for the report card (defaults to the RCT obturation film) */
+  ReportXray?: ComponentType;
 }

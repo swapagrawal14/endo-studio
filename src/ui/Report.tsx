@@ -26,7 +26,7 @@ export function Report() {
         <button className="icon-btn" onClick={() => setScreen('procedure')} aria-label="Back to the procedure"><Icon name="arrow_back" /></button>
         <div>
           <h1>Report card</h1>
-          <p className="muted">{mod.title} · {proc.case.fdi} {t.name} · {v.label}</p>
+          <p className="muted">{mod.title} · {t.fdi} {t.name} · {v.label}</p>
         </div>
         <button className="btn ghost hide-print" onClick={() => window.print()}><Icon name="photo_camera" /> Save / print</button>
       </header>
@@ -41,7 +41,7 @@ export function Report() {
           </div>
         </div>
         <div className="report-xray">
-          <Radiograph overlay={obturationOverlay(proc, true)} caption="Post-operative IOPA" compact />
+          {mod.ReportXray ? <mod.ReportXray /> : <Radiograph overlay={obturationOverlay(proc, true)} caption="Post-operative IOPA" compact />}
         </div>
       </section>
       <section className="report-steps">

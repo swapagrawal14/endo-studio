@@ -182,8 +182,9 @@ export function buildToothModel(spec: ToothSpec, variant: CanalVariant, roots: R
     const floor = ch.floorZ + 0.35 * (1 - Math.min(1, n * n));
     d = smax(d, Math.abs(z - zc) - hz, 0.5);
     d = smax(d, floor - z, 0.3);
+    const hs = spec.primary?.hornScale ?? 1;
     for (const cu of cusps) {
-      d = smin(d, sdEllipsoid(x, y, z, [cu.at[0] * 0.62, cu.at[1] * 0.62, ch.roofZ + 0.35], [0.55, 0.55, 1.0]), 0.5);
+      d = smin(d, sdEllipsoid(x, y, z, [cu.at[0] * 0.62, cu.at[1] * 0.62, ch.roofZ + 0.35 * hs], [0.55 * hs, 0.55 * hs, 1.0 * hs]), 0.5);
     }
     return d;
   };
@@ -226,6 +227,8 @@ export function buildToothModel(spec: ToothSpec, variant: CanalVariant, roots: R
   const enamelThickness = (z: number): number => {
     if (z <= 0) return 0;
     const t = z / L;
+    const es = spec.primary?.enamelScale;
+    if (es) return es * (lerp(0.15, 1.1, smoothstep(0, 0.3, t)) + 1.1 * smoothstep(0.55, 1, t));
     if (anterior) return lerp(0.15, 0.75, smoothstep(0, 0.3, t)) + 0.35 * smoothstep(0.6, 1, t);
     return lerp(0.15, 1.1, smoothstep(0, 0.3, t)) + 1.1 * smoothstep(0.55, 1, t);
   };

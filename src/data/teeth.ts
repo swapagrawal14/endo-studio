@@ -501,6 +501,11 @@ export const FDI_ALL: number[] = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24
 
 export const TEETH: Record<number, ToothSpec> = Object.fromEntries(FDI_ALL.map((f) => [f, build(f)]));
 
+/** Extra teeth outside the 32 permanent ones (primary molars, immature teeth) registered by a module's data file. */
+export function registerTeeth(specs: Record<number, ToothSpec>) {
+  Object.assign(TEETH, specs);
+}
+
 export function getTooth(fdi: number): ToothSpec {
   const t = TEETH[fdi];
   if (!t) throw new Error(`Unknown FDI tooth ${fdi}`);

@@ -21,7 +21,7 @@ export function TopBar({ mod }: { mod: ProcedureModule }) {
       <button className="icon-btn" onClick={() => setScreen('home')} aria-label="Back to modules"><Icon name="arrow_back" /></button>
       <div className="tb-title">
         <b>{mod.title}</b>
-        <span className="tb-tooth"><span className="fdi">{fdi}</span> {t.name} · {v.label}</span>
+        <span className="tb-tooth"><span className="fdi">{t.fdi}</span> {t.name} · {v.label}</span>
       </div>
       <div className="tb-tools">
         <button className={`chip${view.xray ? ' on' : ''}`} onClick={() => setView({ xray: !view.xray })} aria-pressed={view.xray} title="See-through tooth"><Icon name="visibility" /> <span>X-ray</span></button>
