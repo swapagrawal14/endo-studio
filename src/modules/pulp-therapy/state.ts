@@ -3,6 +3,7 @@
  * never collides with the RCT slices; the shared store still holds the tooth and the step results.
  */
 import { create } from 'zustand';
+import { useApp } from '../../core/store';
 import { getPulpCase, PULP_CASES, type PulpCase, type ProcKind, type PulpDx } from '../../data/pulpCases';
 import type { MaterialId } from '../../data/pulpTherapy';
 
@@ -110,3 +111,10 @@ export function useProc(): ProcKind {
   const esc = usePulp((s) => s.escalated);
   return effectiveProc(c, esc);
 }
+
+/* "Redo this tooth" and re-opening the module clear the shared results: clear this module's answers too. */
+useApp.subscribe((s, prev) => {
+  if (s.moduleId === 'pulp-therapy' && Object.keys(s.results).length === 0 && Object.keys(prev.results).length > 0) {
+    usePulp.getState().setCase(usePulp.getState().caseId);
+  }
+});
