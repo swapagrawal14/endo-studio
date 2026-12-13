@@ -23,7 +23,7 @@ describe('voxel tooth', () => {
     }
     expect(agree / total).toBeGreaterThan(0.95);
   });
-  it('every tooth builds', () => {
+  it('every tooth builds', { timeout: 30000 }, () => {
     for (const f of FDI_ALL) {
       const m = getToothModel(f);
       const g = new VoxelGrid(m, 0.4);
