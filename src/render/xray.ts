@@ -12,8 +12,8 @@ import { smoothstep } from '../anatomy/sdf';
 
 export interface XrayOverlay {
   files?: { canalId: string; lengthMm: number; size: number }[];
-  cones?: { canalId: string; lengthMm: number; size: number; taper: number }[];
-  fills?: { canalId: string; lengthMm: number; voids: number; overfillMm: number }[];
+  cones?: { canalId: string; lengthMm: number; size: number; taper: number; buckleMm?: number }[];
+  fills?: { canalId: string; lengthMm: number; voids: number; overfillMm: number; density?: number; puffMm?: number }[];
   restoration?: 'composite' | 'amalgam' | 'temporary' | 'crown' | null;
   progress?: Record<string, CanalProgress>;
 }
@@ -232,13 +232,24 @@ export function renderRadiograph(canvas: HTMLCanvasElement, s: Session, cs: Xray
     stroke(pts, (i) => {
       const t = Math.max(0, Math.min(1, (i / pts.length)));
       return 2 * canalRadius(cm, t, pr) * 1.05;
-    }, 'rgba(255,255,255,0.93)');
+    }, `rgba(255,255,255,${(0.55 + 0.38 * (f.density ?? 1)).toFixed(3)})`);
     // voids: dark gaps along the fill
     for (let v = 0; v < f.voids; v++) {
       const at = pts[Math.floor(pts.length * (0.25 + 0.5 * hash(v, f.lengthMm)))];
       const [vx, vy] = P(at);
       g.fillStyle = 'rgba(40,45,50,0.75)';
       g.beginPath(); g.ellipse(vx, vy, 1.6, 3.2, 0.3, 0, Math.PI * 2); g.fill();
+    }
+    if ((f.puffMm ?? 0) > 0) {
+      // sealer puff: a small, less radiopaque haze just past the end of the filling
+      const end = pts[pts.length - 1];
+      const [ex, ey] = P(end);
+      const r = (f.puffMm ?? 0) * PPM;
+      g.save();
+      g.filter = 'blur(1.5px)';
+      g.fillStyle = 'rgba(235,240,245,0.55)';
+      g.beginPath(); g.ellipse(ex, ey + (up > 0 ? 1 : -1) * r * 0.5, r * 0.9, r * 0.6, 0, 0, Math.PI * 2); g.fill();
+      g.restore();
     }
     if (f.overfillMm > 0.2) {
       const end = pts[pts.length - 1];
@@ -249,8 +260,20 @@ export function renderRadiograph(canvas: HTMLCanvasElement, s: Session, cs: Xray
   }
   for (const cn of ov.cones ?? []) {
     const cm = canal(cn.canalId); if (!cm) continue;
-    const pts = instrumentPath(s, cm, cn.lengthMm, 3);
+    let pts = instrumentPath(s, cm, cn.lengthMm, 3);
     const n = pts.length;
+    if (cn.buckleMm) {
+      // a buckled cone kinks sideways a few mm coronal to where it caught
+      let d = 0;
+      const out: V3[] = [pts[n - 1]];
+      for (let i = n - 2; i >= 0; i--) {
+        const a = pts[i], b = pts[i + 1];
+        d += Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+        const k = d > 0.8 && d < 4.5 ? Math.sin(Math.PI * (d - 0.8) / 3.7) : 0;
+        out.unshift([a[0] + cn.buckleMm * k, a[1], a[2]]);
+      }
+      pts = out;
+    }
     stroke(pts, (i) => cn.size / 100 + cn.taper * (cn.lengthMm * (1 - i / n)) * 0.9, 'rgba(255,255,255,0.9)');
   }
   for (const f of ov.files ?? []) {

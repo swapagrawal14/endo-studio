@@ -223,8 +223,8 @@ export interface CanalProgress {
   transportationMm?: number;
   separated?: boolean;
   dry?: boolean;
-  masterCone?: { size: number; taper: number; length: number; tugBack: boolean };
-  obturation?: { lengthMm: number; voids: number; overfillMm: number; underfillMm: number };
+  masterCone?: { size: number; taper: number; length: number; tugBack: boolean; trimMm?: number; buckled?: boolean };
+  obturation?: { lengthMm: number; voids: number; overfillMm: number; underfillMm: number; density?: number; sealerPuff?: boolean };
 }
 
 export interface CanalsSlice {
@@ -282,6 +282,14 @@ export interface ObturationSlice {
   spreaderDepthShortOfWL?: number;
   downpackShortOfWL?: number;
   seared: boolean;
+  /** how the sealer was placed and how much */
+  sealerApplication?: 'cone' | 'lentulo' | 'file';
+  sealerAmount?: 'thin' | 'moderate' | 'excess';
+  /** lateral: vertical condensation of the seared mass at the orifice */
+  verticalAtOrifice?: boolean;
+  /** warm vertical: apical pressure held while the down-pack cools; backfill completed to the orifice */
+  holdPressure?: boolean;
+  backfilled?: boolean;
 }
 
 export interface RestorationSlice {
@@ -289,6 +297,13 @@ export interface RestorationSlice {
   orificeBarrier: boolean;
   temporaryMm?: number;
   postOpTaken: boolean;
+  /** GP and sealer removed from the chamber, walls cleaned */
+  chamberCleaned?: boolean;
+  barrierMaterial?: 'none' | 'gic' | 'rmgic' | 'flowable' | 'mta';
+  barrierMm?: number;
+  seal?: 'temporary' | 'definitive';
+  /** the cuspal-coverage plan advised after RCT */
+  coverage?: 'crown' | 'onlay' | 'none' | 'postCoreCrown';
 }
 
 export interface ProcedureState {
