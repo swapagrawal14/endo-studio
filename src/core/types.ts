@@ -282,6 +282,8 @@ export interface IrrigationEvent {
   minutes?: number;
   /** syringe pressure (added for hypochlorite-accident grading) */
   pressure?: 'gentle' | 'forceful';
+  /** canal the irrigant was delivered into (added for per-canal irrigation grading) */
+  canalId?: string;
 }
 
 export interface IrrigationSlice {
