@@ -15,6 +15,7 @@ import { studioBackdrop } from './Backdrop';
 import { toothMatrix } from './frame';
 import { cameraFor } from './cameraPresets';
 import { sceneRefs } from './refs';
+import { DamSheet } from './Dam';
 
 function Backdrop() {
   const scene = useThree((s) => s.scene);
@@ -75,6 +76,7 @@ function ToothFrame({ focus, StepScene }: { focus: SceneFocus; StepScene?: Compo
   const fdi = useApp((s) => s.proc.case.fdi);
   const variantId = useApp((s) => s.proc.case.variantId);
   const xray = useApp((s) => s.view.xray);
+  const damPlaced = useApp((s) => s.proc.isolation.damPlaced);
   const spec = getSession(fdi, variantId).model.spec;
   const matrix = useMemo(() => toothMatrix(spec), [spec]);
   const group = useRef<THREE.Group>(null);
@@ -93,9 +95,20 @@ function ToothFrame({ focus, StepScene }: { focus: SceneFocus; StepScene?: Compo
       <ToothMesh mode={enamel} />
       <Pulp pulpMode={pulp} canalMode={canals} />
       <Periodontium gingiva={xray ? 'hidden' : focus.gingiva} bone={xray ? 'hidden' : focus.bone} />
+      {damPlaced && focus.dam !== 'hidden' && !xray && <DamSheet z={0.6} />}
       {StepScene && <StepScene />}
     </group>
   );
+}
+
+function ToneSync() {
+  const lite = useApp((s) => s.view.lite);
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    gl.toneMapping = lite ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+    gl.toneMappingExposure = 1.0;
+  }, [lite, gl]);
+  return null;
 }
 
 function Post() {
@@ -118,7 +131,7 @@ export function Stage({ focus, StepScene }: { focus: SceneFocus; StepScene?: Com
       className="stage"
       dpr={[1, 2]}
       camera={{ fov: 30, near: 0.5, far: 1000, position: [26, 10, 44] }}
-      gl={{ antialias: lite, preserveDrawingBuffer: true, toneMapping: lite ? THREE.AgXToneMapping : THREE.NoToneMapping, localClippingEnabled: true } as any}
+      gl={{ antialias: lite, preserveDrawingBuffer: true, toneMapping: lite ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping, localClippingEnabled: true } as any}
       onCreated={({ gl }) => { gl.localClippingEnabled = true; }}
     >
       <Backdrop />
@@ -127,6 +140,7 @@ export function Stage({ focus, StepScene }: { focus: SceneFocus; StepScene?: Com
       <Suspense fallback={null}>
         <ToothFrame focus={focus} StepScene={StepScene} />
       </Suspense>
+      <ToneSync />
       <Post />
     </Canvas>
   );

@@ -66,7 +66,7 @@ function rootTube(r: RootSpec): Tube {
       r.start[2] + (r.apex[2] - r.start[2]) * u,
     ]);
   }
-  return new Tube(pts, 1, 0.2, [r.halfWidth[0], r.halfWidth[1]], 1.5);
+  return new Tube(pts, 1, 0.3, [r.halfWidth[0], r.halfWidth[1]], 1.9);
 }
 
 export function buildToothModel(spec: ToothSpec, variant: CanalVariant, roots: RootSpec[]): ToothModel {
@@ -159,7 +159,7 @@ export function buildToothModel(spec: ToothSpec, variant: CanalVariant, roots: R
   const chamber = (x: number, y: number, z: number): number => {
     if (anterior) {
       const t = clamp((z - ch.floorZ) / (ch.roofZ - ch.floorZ), 0, 1);
-      const a = lerp(0.55, ch.halfMD, Math.pow(t, 0.7));
+      const a = lerp(0.55, ch.halfMD, Math.pow(t, 1.8));
       const b = lerp(0.6, ch.halfBL, Math.pow(t, 0.9));
       const cyc = prof(Math.max(0, z)).cy * 0.6 + (prof(Math.max(0, z)).b - prof(0).b) * 0;
       const n = Math.hypot(x / a, (y - cyc) / b);

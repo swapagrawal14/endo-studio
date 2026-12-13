@@ -132,7 +132,7 @@ button:disabled { cursor: not-allowed; }
 @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
 
 /* ---------------- procedure layout ---------------- */
-.proc { position: fixed; inset: 0; }
+.proc { position: fixed; inset: 0; background: radial-gradient(70% 55% at 50% 42%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #8ff1ff 0%, #2fbdf6 46%, #1250d0 100%); }
 .stage { position: absolute !important; inset: 0; }
 .topbar {
   position: absolute; z-index: 10; top: 14px; left: 14px; right: 14px; height: 62px; display: flex; align-items: center; gap: 12px;
@@ -153,7 +153,7 @@ button:disabled { cursor: not-allowed; }
 }
 .rail-step { display: flex; align-items: center; gap: 10px; border: 0; background: transparent; border-radius: 12px; padding: 7px 8px; text-align: left; transition: background 0.15s; min-height: 44px; }
 .rail-step:hover:not(:disabled) { background: rgba(10, 108, 255, 0.07); }
-.rail-step.active { background: var(--ink); color: #fff; }
+.rail-step.active, .rail-step.active:hover:not(:disabled) { background: var(--ink); color: #fff; }
 .rail-step.locked { opacity: 0.45; }
 .rail-ico { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: rgba(10, 108, 255, 0.1); color: #0a5ee8; flex: none; }
 .rail-step.active .rail-ico { background: rgba(255, 255, 255, 0.16); color: #fff; }
@@ -341,3 +341,16 @@ button:disabled { cursor: not-allowed; }
 .scen button { flex: 1 1 45%; font-size: 12px; }
 .history p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; }
 .history .cc { font-weight: 650; display: flex; gap: 6px; }
+
+/* access step */
+.howto { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; background: rgba(10, 108, 255, 0.07); border-radius: 12px; padding: 10px 12px; color: var(--ink-2); }
+.howto .ms { color: var(--accent); }
+.shape-card { font-size: 13px; line-height: 1.45; }
+.live { display: flex; flex-direction: column; gap: 8px; }
+.mtr-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: var(--ink-2); }
+.mtr-top b { font-family: var(--mono); }
+.mtr-top b.ok { color: var(--good); }
+.safety { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 650; border-radius: 10px; padding: 8px 10px; }
+.safety.ok { background: rgba(15, 155, 76, 0.1); color: var(--good); }
+.safety.warn { background: rgba(229, 154, 0, 0.14); color: #8a5a00; }
+.safety.bad { background: rgba(217, 47, 54, 0.12); color: var(--bad); }

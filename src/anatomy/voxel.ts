@@ -22,7 +22,7 @@ export interface CarveOptions {
 }
 
 // enamel, dentin, floor, cementum colours (linear-ish sRGB, tuned for the studio look)
-const ENAMEL: V3 = [0.97, 0.94, 0.87];
+const ENAMEL: V3 = [0.94, 0.9, 0.8];
 const DENTIN: V3 = [0.95, 0.8, 0.55];
 const FLOOR: V3 = [0.48, 0.36, 0.28];
 const CEMENTUM: V3 = [0.9, 0.82, 0.64];

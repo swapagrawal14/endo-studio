@@ -34,7 +34,7 @@ export function buildPeriodontium(model: ToothModel) {
     const margin = 0.9 + (ant ? 2.4 : 1.5) * smoothstep(0.55, 1.05, ax);
     const thick = 0.3 + 1.35 * smoothstep(margin, margin - 4.0, z);
     let d = o - thick;
-    d = smax(d, -(o - 0.05), 0.12);
+    d = smax(d, -(o - 0.12), 0.25);
     d = smax(d, z - margin, 0.7);
     d = smax(d, -z - 6.0, 2.2);
     return d;

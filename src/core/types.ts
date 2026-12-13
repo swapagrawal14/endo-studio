@@ -189,6 +189,8 @@ export interface IsolationSlice {
 
 export interface AccessSlice {
   burId: string;
+  /** anterior teeth: bur perpendicular to the lingual surface for entry, then parallel to the long axis */
+  angle?: 'entry' | 'axial';
   /** strokes applied (for replay), tooth-local */
   strokes: number;
   /** grading metrics computed from the voxel grid after each stroke batch */

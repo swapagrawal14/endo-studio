@@ -9,9 +9,9 @@ export function cameraFor(p: CameraPreset, spec: ToothSpec, aspect: number): [nu
   const crownMid = up * L * 0.45;
   switch (p) {
     case 'occlusal':
-      return [[0.01, up * (L + 34 * far), 9 * far], [0, crownMid, 0]];
+      return [[6, up * (L + 30 * far), 20 * far], [0, up * L * 0.62, 0]];
     case 'lingual':
-      return [[0, up * (L + 18 * far), -26 * far], [0, crownMid, 0]];
+      return [[8, up * (L + 16 * far), -28 * far], [0, crownMid, 0]];
     case 'buccal':
       return [[0, up * -2, 50 * far], [0, up * -3, 0]];
     case 'cutaway':

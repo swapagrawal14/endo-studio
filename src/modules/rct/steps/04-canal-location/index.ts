@@ -7,7 +7,7 @@ export const step: StepDef = {
   goal: 'Find every orifice with the DG 16, then scout with a #10 K-file',
   icon: 'search',
   weight: 12,
-  focus: { enamel: 'solid', pulp: 'solid', canals: 'hidden', gingiva: 'hidden', bone: 'hidden', dam: 'hidden', camera: 'occlusal' },
+  focus: { enamel: 'solid', pulp: 'solid', canals: 'hidden', gingiva: 'hidden', bone: 'hidden', dam: 'solid', camera: 'occlusal' },
   Panel,
   note: {
     en: 'Orifices lie at the junction of the floor and the walls, at the ends of the dark developmental fusion lines (Krasner & Rankow).',

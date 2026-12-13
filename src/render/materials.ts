@@ -27,9 +27,9 @@ export const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
 export function makeMaterials() {
   const tooth = new THREE.MeshPhysicalMaterial({
     vertexColors: true,
-    roughness: 0.2,
+    roughness: 0.24,
     metalness: 0,
-    transmission: 0.16,
+    transmission: 0.07,
     thickness: 2.2,
     ior: 1.62,
     attenuationColor: new THREE.Color('#f3dcb4'),
@@ -100,7 +100,7 @@ export function makeMaterials() {
   const steel = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#dfe4ea'), metalness: 1, roughness: 0.16, clearcoat: 0.4 });
   const steelDark = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#9aa3ad'), metalness: 1, roughness: 0.3 });
   const niti = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#e3bf6a'), metalness: 1, roughness: 0.2 });
-  const dam = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#2fb27e'), roughness: 0.45, clearcoat: 0.5, sheen: 0.4, sheenColor: new THREE.Color('#bfffe0'), side: THREE.DoubleSide, transparent: true, opacity: 0.96 });
+  const dam = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#0f8a55'), roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.3, sheenColor: new THREE.Color('#9dffd0'), side: THREE.DoubleSide });
   const paper = new THREE.MeshStandardMaterial({ color: new THREE.Color('#fbfaf6'), roughness: 0.95 });
   const guide = new THREE.MeshBasicMaterial({ color: new THREE.Color('#38f0ff'), transparent: true, opacity: 0.85, depthTest: false, toneMapped: false });
   const guideFill = new THREE.MeshBasicMaterial({ color: new THREE.Color('#38f0ff'), transparent: true, opacity: 0.18, depthTest: false, toneMapped: false, side: THREE.DoubleSide });
