@@ -150,7 +150,8 @@ export const PT = {
 
   /* ---------------- Young permanent teeth ---------------- */
   cvekDepthMm: {
-    v: [1.5, 2.5] as R, src: 'CVEK', note: 'Remove about 2 mm of pulp below the exposure; our band 1.5-2.5 mm.',
+    v: [1, 3] as R, src: 'AAPD', loc: 'Partial pulpotomy for traumatic exposures (Cvek pulpotomy)',
+    note: 'AAPD: inflamed pulp beneath the exposure removed to a depth of 1-3 mm or deeper to reach healthy pulp. Cvek (1978) removed about 2 mm.',
   } as Cited<R>,
   cvekBur: {
     v: 'High-speed diamond bur with copious water coolant (least tissue damage)',
@@ -249,6 +250,41 @@ export const PT = {
     v: [2, 4] as R, src: 'AAE_REGEN', loc: 'Second appointment',
     note: 'Resorbable matrix (e.g. collagen) over the clot, then a bioceramic (MTA) barrier, then 3-4 mm glass ionomer. Our band for the MTA layer is 2-4 mm; please confirm.',
   } as Cited<R>,
+
+  /* ---------------- Module grading values (pulp-therapy module) ---------------- */
+  isolationRubberDam: {
+    v: 'Rubber dam isolation for every pulp therapy procedure; a contaminated field lowers success',
+    src: 'AAPD', loc: 'Pulp therapy: general considerations',
+  } as Cited<string>,
+  fieldDisinfection: {
+    v: 'Disinfect the tooth and dam (e.g. NaOCl or chlorhexidine swab) before entering the pulp in vital pulp therapy',
+    src: 'AAE_VPT', note: 'Our grading gives this 20% of the isolation step.',
+  } as Cited<string>,
+  capLayerMm: {
+    v: [1.5, 3] as R, src: 'AAE_VPT',
+    note: 'MODELLED band for the calcium-silicate layer over a cap or pulpotomy wound (about 1.5-3 mm), then a sealing base. Please confirm the thickness your department teaches.',
+  } as Cited<R>,
+  caohLayerMm: {
+    v: [1, 2] as R, src: 'GROSSMAN', loc: 'Pulp capping',
+    note: 'MODELLED band for a hard-setting Ca(OH)2 layer under a base.',
+  } as Cited<R>,
+  pulpotomyMedicamentAapd: {
+    v: 'Primary pulpotomy medicaments with long-term clinical success: MTA, Biodentine (tricalcium silicate), ferric sulfate and diluted formocresol; calcium hydroxide has lower success and is not recommended',
+    src: 'AAPD', loc: 'Pulpotomy (primary teeth)',
+    note: 'Our scores: MTA/Biodentine 100, ferric sulfate 85, 1:5 formocresol 75 (safety concern), Ca(OH)2 30.',
+  } as Cited<string>,
+  permanentPulpotomyMaterials: {
+    v: 'Partial and complete pulpotomy in permanent teeth: MTA or another calcium-silicate cement, or calcium hydroxide; ferric sulfate and formocresol are primary-tooth agents',
+    src: 'AAPD', loc: 'Partial / complete pulpotomy (permanent teeth)',
+  } as Cited<string>,
+  sealingRestoration: {
+    v: 'Success of every vital pulp therapy depends on a well-sealed restoration placed as soon as possible',
+    src: 'AAPD', loc: 'Pulp therapy: restoration',
+  } as Cited<string>,
+  apexMtaBackfill: {
+    v: 'After the MTA plug sets (moist pellet, then check hardness), backfill the canal with gutta-percha or a bonded material and place a bonded coronal restoration',
+    src: 'COHEN', loc: 'Apexification: MTA apical barrier',
+  } as Cited<string>,
 
   /* ---------------- Recall ---------------- */
   recallMonths: {
