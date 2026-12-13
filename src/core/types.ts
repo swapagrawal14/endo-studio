@@ -232,7 +232,8 @@ export interface CanalProgress {
   separated?: boolean;
   dry?: boolean;
   masterCone?: { size: number; taper: number; length: number; tugBack: boolean; trimMm?: number; buckled?: boolean };
-  obturation?: { lengthMm: number; voids: number; overfillMm: number; underfillMm: number; density?: number; sealerPuff?: boolean };
+  /** `fromMm`: coronal end of the fill (mm from the reference point), e.g. the orifice after searing */
+  obturation?: { lengthMm: number; voids: number; overfillMm: number; underfillMm: number; density?: number; sealerPuff?: boolean; fromMm?: number };
 }
 
 export interface CanalsSlice {
@@ -316,6 +317,8 @@ export interface RestorationSlice {
   seal?: 'temporary' | 'definitive';
   /** the cuspal-coverage plan advised after RCT */
   coverage?: 'crown' | 'onlay' | 'none' | 'postCoreCrown';
+  /** gutta-percha removed this far below the canal orifices (mm) before the barrier / core */
+  gpCutBelowOrificeMm?: number;
 }
 
 export interface ProcedureState {

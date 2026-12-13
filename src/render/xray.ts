@@ -13,7 +13,10 @@ import { smoothstep } from '../anatomy/sdf';
 export interface XrayOverlay {
   files?: { canalId: string; lengthMm: number; size: number }[];
   cones?: { canalId: string; lengthMm: number; size: number; taper: number; buckleMm?: number }[];
-  fills?: { canalId: string; lengthMm: number; voids: number; overfillMm: number; density?: number; puffMm?: number }[];
+  /** `fromMm`: coronal end of the fill (mm from the reference point); omitted = drawn from the reference point */
+  fills?: { canalId: string; lengthMm: number; voids: number; overfillMm: number; density?: number; puffMm?: number; fromMm?: number }[];
+  /** intra-orifice barriers, drawn inside the canal between two lengths from the reference point */
+  barriers?: { canalId: string; fromMm: number; toMm: number; material: 'gic' | 'rmgic' | 'flowable' | 'mta' }[];
   restoration?: 'composite' | 'amalgam' | 'temporary' | 'crown' | null;
   progress?: Record<string, CanalProgress>;
   /** extra radiopaque/radiolucent drawing (successor bud, MTA, pastes); P maps tooth-local mm to canvas px */
@@ -229,10 +232,22 @@ export function renderRadiograph(canvas: HTMLCanvasElement, s: Session, cs: Xray
   for (const f of ov.fills ?? []) {
     const cm = canal(f.canalId); if (!cm) continue;
     const pr = ov.progress?.[f.canalId];
-    const pts = instrumentPath(s, cm, f.lengthMm, 0).slice(1);
+    const all = instrumentPath(s, cm, f.lengthMm, 0).slice(1);
+    // optional coronal end of the fill: drop points shallower than fromMm (ref -> orifice is straight)
+    let skip = 0;
+    if (f.fromMm !== undefined) {
+      let d = 0;
+      while (skip < all.length - 2) {
+        const a = all[skip], b = all[skip + 1];
+        const step = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+        if (d + step > f.fromMm) break;
+        d += step; skip++;
+      }
+    }
+    const pts = all.slice(skip);
     // gutta-percha + sealer: dense radiopacity with the shaped canal's width
     stroke(pts, (i) => {
-      const t = Math.max(0, Math.min(1, (i / pts.length)));
+      const t = Math.max(0, Math.min(1, ((i + skip) / all.length)));
       return 2 * canalRadius(cm, t, pr) * 1.05;
     }, `rgba(255,255,255,${(0.55 + 0.38 * (f.density ?? 1)).toFixed(3)})`);
     // voids: dark gaps along the fill
@@ -259,6 +274,21 @@ export function renderRadiograph(canvas: HTMLCanvasElement, s: Session, cs: Xray
       g.fillStyle = 'rgba(255,255,255,0.85)';
       g.beginPath(); g.ellipse(ex, ey + (up > 0 ? 1 : -1) * f.overfillMm * PPM * 0.4, f.overfillMm * PPM * 0.6, f.overfillMm * PPM * 0.45, 0, 0, Math.PI * 2); g.fill();
     }
+  }
+  for (const b of ov.barriers ?? []) {
+    const cm = canal(b.canalId); if (!cm) continue;
+    const pr = ov.progress?.[b.canalId];
+    const all = instrumentPath(s, cm, b.toMm, 0).slice(1);
+    let skip = 0, d = 0;
+    while (skip < all.length - 2) {
+      const a = all[skip], q = all[skip + 1];
+      const st = Math.hypot(q[0] - a[0], q[1] - a[1], q[2] - a[2]);
+      if (d + st > b.fromMm) break;
+      d += st; skip++;
+    }
+    // glass ionomers and MTA are radiopaque but less so than gutta-percha; flowable composite varies
+    const alpha = b.material === 'mta' ? 0.8 : b.material === 'flowable' ? 0.5 : 0.62;
+    stroke(all.slice(skip), (i) => 2 * canalRadius(cm, Math.max(0, Math.min(1, (i + skip) / all.length)), pr) * 1.15, `rgba(236,241,246,${alpha})`);
   }
   for (const cn of ov.cones ?? []) {
     const cm = canal(cn.canalId); if (!cm) continue;
