@@ -91,85 +91,134 @@ export function renderRadiograph(canvas: HTMLCanvasElement, s: Session, cs: Xray
   const toFilm = (x: number, z: number): [number, number] => [x * m, (z - zMid) * up];
 
   const lw = Math.round(FW * LOW), lh = Math.round(FH * LOW);
-  const D = new Float32Array(lw * lh);
   const { nx, ny, h, origin } = grid;
   const c = spec.crown.v;
-  const a0 = c.mdCrown / 2 + 2.6;
-  const b0 = c.blCervix / 2 + 2.0;
-  const crest = -1.8;
-  const gridY = (ny - 1) * h;
   const ch = spec.chamber.v;
-  const apices = model.canals.map((cm) => cm.apex);
+  void ch;
   const neighbourGap = c.mdCrown + 0.25;
+  // buccolingual thickness of the alveolar process (bone + cortices) the beam crosses
+  const boneBL = c.blCervix + 4.5;
 
-  const sampleColumn = (x: number, z: number) => {
-    // returns [toothDensity, softTissue, boneInGrid, boneFraction]
+  /** radiodensity (T) and geometric tooth path length (O) through the voxel tooth at local x,z */
+  const column = (x: number, z: number): [number, number] => {
     const fx = (x - origin[0]) / h, fz = (z - origin[2]) / h;
-    if (fx < 0 || fz < 0 || fx >= nx - 1 || fz >= grid.nz - 1) return [0, 0, 0, 0];
+    if (fx < 0 || fz < 0 || fx >= nx - 1 || fz >= grid.nz - 1) return [0, 0];
     const i = Math.floor(fx), k = Math.floor(fz), tx = fx - i, tz = fz - k;
-    let tooth = 0, soft = 0, bone = 0, lamina = 0;
+    let T = 0, O = 0;
+    const sx = 1, sz = nx * ny;
+    const et = model.enamelThickness(z);
     for (let j = 0; j < ny; j++) {
-      const y = origin[1] + j * h;
       const q = grid.idx(i, j, k);
-      const sx = 1, sz = nx * ny;
-      const bil = (f: Float32Array) => (f[q] * (1 - tx) + f[q + sx] * tx) * (1 - tz) + (f[q + sz] * (1 - tx) + f[q + sz + sx] * tx) * tz;
-      const sol = bil(grid.solid);
-      const out = bil(grid.outer0);
+      const sol = (grid.solid[q] * (1 - tx) + grid.solid[q + sx] * tx) * (1 - tz) + (grid.solid[q + sz] * (1 - tx) + grid.solid[q + sz + sx] * tx) * tz;
+      if (sol > 0.15) {
+        continue;
+      }
       const occ = smoothstep(0.12, -0.12, sol);
-      if (occ > 0) {
-        const depth = -out;
-        const et = model.enamelThickness(z);
-        const enamel = z > 0 && depth < et ? 1 : 0;
-        tooth += occ * (enamel ? 2.3 : 1.3) * h;
-      }
-      if (out < 0 && sol > 0) {
-        const pu = bil(grid.pulp0);
-        if (pu < 0) soft += 0.25 * h; // pulp tissue (or removed dentin: air)
-      }
-      if (out > 0 && z < crest && Math.abs(x) < a0 && Math.abs(y) < b0) {
-        const pdl = cs.pdlWidening && z < -maxRoot * 0.55 ? 0.45 : 0.22;
-        if (out > pdl) {
-          bone += h;
-          if (out < pdl + 0.35) lamina += h;
-        }
-      }
+      const out = (grid.outer0[q] * (1 - tx) + grid.outer0[q + sx] * tx) * (1 - tz) + (grid.outer0[q + sz] * (1 - tx) + grid.outer0[q + sz + sx] * tx) * tz;
+      const enamel = z > 0 && -out < et;
+      T += occ * (enamel ? 2.6 : 1.45) * h;
+      O += occ * h;
     }
-    return [tooth, soft, bone + lamina * 1.3, 0];
+    return [T, O];
   };
 
+  const T = new Float32Array(lw * lh), O = new Float32Array(lw * lh), Z = new Float32Array(lw * lh), X = new Float32Array(lw * lh);
   for (let py = 0; py < lh; py++) {
     const v = FH / 2 - (py + 0.5) / LOW;
     for (let px = 0; px < lw; px++) {
       const u = -FW / 2 + (px + 0.5) / LOW;
       const [x, z] = toLocal(u, v);
-      let [tooth, soft, bone] = sampleColumn(x, z);
-      // neighbouring teeth (same form, for context) at the film edges
+      let [t, o] = column(x, z);
+      // neighbouring teeth (same form, slightly smaller, for context) at the film edges
       for (const sgn of [-1, 1]) {
-        const [nt] = sampleColumn(x - sgn * neighbourGap, z);
-        tooth += nt * 0.95;
+        const [nt, no] = column((x - sgn * neighbourGap) / 0.94, z / 0.97);
+        t += nt * 0.94; o += no * 0.94;
       }
-      // bone outside the grid's buccolingual span
-      if (z < crest - 0.2 * Math.abs(x) && Math.abs(x) < a0 + 6) {
-        const extra = Math.max(0, 2 * b0 - gridY) * smoothstep(crest, crest - 1.2, z);
-        bone += extra;
-      }
-      // periapical lesion: radiolucency around the apex
-      if (cs.lesionMm > 0) {
-        for (const ap of apices) {
-          const du = x - ap[0], dz = z - (ap[2] - cs.lesionMm * 0.25);
-          const r = cs.lesionMm / 2;
-          const k = smoothstep(r, r * 0.55, Math.hypot(du * 1.1, dz));
-          bone *= 1 - 0.8 * k;
+      const q = py * lw + px;
+      T[q] = t; O[q] = o; Z[q] = z; X[q] = x;
+    }
+  }
+
+  // canals: subtract the radiolucent pulp space along each canal (narrow canals are below voxel size)
+  const cutBuf = new Float32Array(lw * lh);
+  for (const cm of model.canals) {
+    const pr = ov.progress?.[cm.spec.id];
+    for (let si = 0; si <= 160; si++) {
+      const t = si / 160;
+      if (t < 0.05) continue;
+      const { p } = cm.tube.at(t);
+      const r = canalRadius(cm, t, pr);
+      const [u, v] = toFilm(p[0], p[2]);
+      const cx = (u + FW / 2) * LOW, cy = (FH / 2 - v) * LOW;
+      const R = r * LOW + 1;
+      for (let yy = Math.floor(cy - R); yy <= Math.ceil(cy + R); yy++) for (let xx = Math.floor(cx - R); xx <= Math.ceil(cx + R); xx++) {
+        if (xx < 0 || yy < 0 || xx >= lw || yy >= lh) continue;
+        const d = Math.hypot(xx + 0.5 - cx, yy + 0.5 - cy) / LOW;
+        if (d >= r) continue;
+        const cut = 2 * Math.sqrt(r * r - d * d) * 1.45 * 0.9;
+        const q = yy * lw + xx;
+        // keep the deepest cut seen at this pixel (overlapping samples must not add up)
+        if (cut > cutBuf[q]) {
+          T[q] -= cut - cutBuf[q];
+          cutBuf[q] = cut;
         }
       }
-      // deep caries: a radiolucent bite out of the crown towards a pulp horn
-      if (cs.deepCaries && !spec.isAnterior) {
-        const k = smoothstep(1.6, 0.6, Math.hypot((x - c.mdCrown * 0.3) * 0.8, z - (L - 1.6) + (z < L - 2 ? (L - 2 - z) * 0.4 : 0)));
-        tooth *= 1 - 0.7 * k;
-      }
-      const tb = 0.65 + 0.7 * trabecular(u * 1.3, v * 1.3);
-      D[py * lw + px] = tooth + soft * 0.4 + bone * 0.34 * tb;
     }
+  }
+
+  // PDL space: dilate the tooth footprint by ~0.25 mm; the alveolar bone stops there
+  const Od = new Float32Array(lw * lh);
+  const rad = Math.max(1, Math.round(0.25 * LOW));
+  for (let py = 0; py < lh; py++) for (let px = 0; px < lw; px++) {
+    let mx = 0;
+    for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
+      const yy = py + dy, xx = px + dx;
+      if (yy < 0 || xx < 0 || yy >= lh || xx >= lw) continue;
+      mx = Math.max(mx, O[yy * lw + xx]);
+    }
+    Od[py * lw + px] = mx;
+  }
+
+  const D = new Float32Array(lw * lh);
+  const apices = model.canals.map((cm) => cm.apex);
+  for (let py = 0; py < lh; py++) for (let px = 0; px < lw; px++) {
+    const q = py * lw + px;
+    const z = Z[q], x = X[q];
+    const u = -FW / 2 + (px + 0.5) / LOW, v = FH / 2 - (py + 0.5) / LOW;
+    // alveolar crest ~1.5-2 mm below the CEJ, scalloped between teeth
+    const crest = -1.6 - 0.5 * Math.cos((x / neighbourGap) * Math.PI * 2);
+    let bone = 0;
+    if (z < crest) {
+      const ramp = smoothstep(crest, crest - 1.5, z);
+      bone = Math.max(0, boneBL * ramp - Od[q] * 1.05);
+      // trabecular pattern
+      bone *= 0.5 + 0.8 * trabecular(u * 0.75 + 3.1, v * 0.75);
+      // lamina dura: a bright line where the bone meets the PDL
+      const gx = (Od[Math.min(lw * lh - 1, q + 1)] - Od[Math.max(0, q - 1)]);
+      const gy = (Od[Math.min(lw * lh - 1, q + lw)] - Od[Math.max(0, q - lw)]);
+      bone += Math.min(2.5, Math.hypot(gx, gy) * 0.9) * ramp;
+      if (cs.pdlWidening) {
+        for (const ap of apices) {
+          const d = Math.hypot(x - ap[0], z - ap[2]);
+          bone *= 1 - 0.35 * smoothstep(1.6, 0.6, d);
+        }
+      }
+    }
+    if (cs.lesionMm > 0) {
+      for (const ap of apices) {
+        const r = cs.lesionMm / 2 + 0.8;
+        const wob = 1 + 0.18 * (vnoise(x * 1.3 + 7, z * 1.3) - 0.5);
+        const k = smoothstep(r * wob, r * 0.25, Math.hypot((x - ap[0]) * 1.05, z - (ap[2] - r * 0.3)));
+        bone *= 1 - 0.72 * k;
+      }
+    }
+    let tooth = Math.max(0, T[q]);
+    if (cs.deepCaries && !spec.isAnterior) {
+      const k = smoothstep(1.7, 0.6, Math.hypot((x - c.mdCrown * 0.28) * 0.8, z - (c.length - 1.8) + (z < c.length - 2 ? (c.length - 2 - z) * 0.45 : 0)));
+      tooth *= 1 - 0.65 * k;
+    }
+    // soft tissue (cheek, tongue) everywhere
+    D[q] = tooth + bone * 0.5 + 1.4;
   }
 
   /* ---------------- compose ---------------- */
@@ -181,14 +230,14 @@ export function renderRadiograph(canvas: HTMLCanvasElement, s: Session, cs: Xray
   const lg = low.getContext('2d')!;
   const img = lg.createImageData(lw, lh);
   for (let i = 0; i < D.length; i++) {
-    const b = 1 - Math.exp(-0.42 * D[i]);
-    const val = Math.min(1, 0.07 + 0.96 * Math.pow(b, 0.95));
+    const b = 1 - Math.exp(-0.135 * D[i]);
+    const val = Math.min(1, Math.max(0, (b - 0.12) * 1.22));
     img.data[i * 4] = val * 236; img.data[i * 4 + 1] = val * 242; img.data[i * 4 + 2] = val * 246; img.data[i * 4 + 3] = 255;
   }
   lg.putImageData(img, 0, 0);
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = 'high';
-  g.filter = 'blur(0.6px)';
+  g.filter = 'blur(1.1px)';
   g.drawImage(low, 0, 0, W, H);
   g.filter = 'none';
 
@@ -328,7 +377,7 @@ export function renderRadiograph(canvas: HTMLCanvasElement, s: Session, cs: Xray
   const im = g.getImageData(0, 0, W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = (y * W + x) * 4;
-    const n = (hash(x * 0.71, y * 1.13) - 0.5) * 18;
+    const n = (hash(x * 0.71, y * 1.13) - 0.5) * 9;
     const dx = (x / W - 0.5), dy = (y / H - 0.5);
     const vig = 1 - 0.28 * (dx * dx + dy * dy) * 2;
     for (let k = 0; k < 3; k++) im.data[i + k] = Math.max(0, Math.min(255, im.data[i + k] * vig + n));
