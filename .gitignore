@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+coverage/
+test-results/
+playwright-report/
+*.log
+.env*
+.deploy/
+*.pem
+*_deploy
+*.key
+.DS_Store
+*.tsbuildinfo
