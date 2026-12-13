@@ -1,0 +1,80 @@
+/* Shaping & irrigation step styles (scoped with the sx- prefix). Mobile-first. */
+.sx-canals { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.sx-canals::-webkit-scrollbar { display: none; }
+.sx-canals .chip { flex: none; }
+.sx-canals .chip .sx-tick { color: var(--good); font-size: 16px; }
+.sx-canals .chip.on .sx-tick { color: #7dffb3; }
+
+.sx-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sx-fact { background: rgba(255, 255, 255, 0.72); border: 1px solid var(--line); border-radius: 14px; padding: 9px 10px; min-width: 0; }
+.sx-fact span { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; color: var(--muted); }
+.sx-fact b { display: block; font-family: var(--mono); font-size: 16px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-fact small { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+.sx-tray { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 8px; scrollbar-width: thin; }
+.sx-file {
+  flex: none; scroll-snap-align: start; width: 58px; min-height: 76px; border-radius: 14px; border: 1.5px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(240, 245, 252, 0.9)); display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-start; gap: 6px; padding: 8px 4px 6px; font-weight: 700; color: var(--ink); font-size: 13px;
+  transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+}
+.sx-file:active { transform: scale(0.96); }
+.sx-file.on { border-color: var(--accent); box-shadow: 0 6px 18px -8px rgba(10, 94, 232, 0.7), inset 0 0 0 1px var(--accent); }
+.sx-file small { font-size: 10px; font-weight: 600; color: var(--muted); font-family: var(--mono); }
+.sx-handle {
+  width: 26px; height: 26px; border-radius: 9px; box-shadow: inset 0 -5px 8px rgba(0, 0, 0, 0.22), inset 0 4px 6px rgba(255, 255, 255, 0.55), 0 2px 5px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+.sx-handle.niti { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6d8, #e3bf6a 55%, #9c7a2a); position: relative; }
+.sx-handle.niti i { position: absolute; left: 3px; right: 3px; top: 10px; height: 5px; border-radius: 3px; }
+
+.sx-depth { display: flex; align-items: center; gap: 8px; }
+.sx-depth input[type='range'] { flex: 1; accent-color: var(--accent); height: 30px; }
+.sx-depth .icon-btn, .sx-step { min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.8); font-weight: 700; font-size: 18px; color: var(--ink); }
+.sx-readout { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); font-size: 13px; }
+.sx-readout b { font-size: 20px; }
+.sx-readout .ok { color: var(--good); }
+.sx-readout .warn { color: #8a5a00; }
+.sx-readout .bad { color: var(--bad); }
+.sx-quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.sx-quick .chip { min-height: 34px; padding: 5px 10px; }
+
+.sx-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sx-actions .btn { min-height: 48px; }
+.sx-actions .btn.primary { grid-column: 1 / -1; }
+.sx-actions .btn.done { background: rgba(15, 155, 76, 0.12); color: var(--good); }
+
+.sx-log { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+.sx-log-row { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 8px; font-size: 12.5px; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.6); border: 1px solid var(--line); }
+.sx-log-row .dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.18); }
+.sx-log-row .flags { display: flex; gap: 4px; }
+.sx-log-row .flags .ms { font-size: 16px; color: var(--muted); }
+.sx-log-row .flags .ms.on { color: var(--accent); }
+.sx-log-row .flags .ms.bad { color: var(--bad); }
+.sx-log-row.over { border-color: rgba(217, 47, 54, 0.4); background: rgba(217, 47, 54, 0.06); }
+.sx-empty { font-size: 12.5px; color: var(--muted); text-align: center; padding: 6px; }
+
+.sx-gauge { display: flex; gap: 6px; flex-wrap: wrap; }
+.sx-gauge button { min-width: 48px; min-height: 40px; border-radius: 11px; border: 1.5px solid var(--line); background: rgba(255, 255, 255, 0.8); font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; justify-content: center; }
+.sx-gauge button .sx-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.18); }
+.sx-gauge button.loose { border-color: rgba(10, 108, 255, 0.35); }
+.sx-gauge button.binds { border-color: var(--good); background: rgba(15, 155, 76, 0.1); }
+.sx-gauge button.short { border-color: rgba(217, 47, 54, 0.45); background: rgba(217, 47, 54, 0.06); }
+.sx-msg { font-size: 12.5px; color: var(--ink-2); padding: 6px 2px 0; }
+
+.sx-proto { display: flex; flex-direction: column; gap: 6px; }
+.sx-proto-row { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.66); border: 1px solid var(--line); font-size: 12.5px; }
+.sx-proto-row .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--ink); border: 1px solid rgba(0, 0, 0, 0.14); }
+.sx-proto-row b { font-size: 13px; }
+.sx-proto-row .muted { display: block; font-size: 11.5px; }
+.sx-proto-row.bad { border-color: rgba(217, 47, 54, 0.45); background: rgba(217, 47, 54, 0.06); }
+.sx-proto-row button { border: 0; background: transparent; color: var(--muted); min-width: 36px; min-height: 36px; border-radius: 10px; }
+
+.sx-alert { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.4; border-radius: 12px; padding: 9px 11px; font-weight: 600; }
+.sx-alert.bad { background: rgba(217, 47, 54, 0.12); color: var(--bad); }
+.sx-alert.warn { background: rgba(229, 154, 0, 0.14); color: #7a5000; }
+.sx-alert.ok { background: rgba(15, 155, 76, 0.1); color: var(--good); }
+
+@media (min-width: 900px) {
+  .sx-file { width: 62px; }
+}
