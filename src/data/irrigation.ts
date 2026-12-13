@@ -72,6 +72,25 @@ export const IRRIGATION = {
     v: 'Stop, reassure, irrigate the canal gently with saline, cold compresses first and warm compresses later, analgesics; antibiotics and antihistamines or steroids as indicated; refer if the airway is at risk.',
     src: 'GROSSMAN', loc: 'Procedural accidents: hypochlorite extrusion',
   } as Cited<string>,
+  edtaErosionMinutes: { v: 10, src: 'COHEN', loc: 'Irrigation: chelators', note: 'Around 10 min of 17% EDTA causes marked dentin erosion; graded as an error from here (our threshold).' } as Cited<number>,
+  /** side-vented needles: the irrigant is exchanged only about 1 mm beyond the needle tip */
+  exchangeBeyondTipMm: { v: 1, src: 'COHEN', loc: 'Irrigation: delivery and fluid dynamics', note: 'Irrigant replacement reaches roughly 1 mm beyond the tip of a side-vented needle (Boutsioukis et al., cited in Cohen). Used to draw how far the fresh irrigant reaches and to explain why the needle goes 1-2 mm short of WL.' } as Cited<number>,
+  /** grading band: how far past the ideal depth the needle can sit before the apical third is missed */
+  needleDepthSoftMm: { v: 2, src: 'COHEN', note: 'Our grading model: depth score falls linearly to zero 2 mm shallower than the ideal position.' } as Cited<number>,
+  /**
+   * Hypochlorite-accident risk per delivery (our teaching model, not a textbook figure): the parts add
+   * up and an accident happens at 1.0. Binding and forceful pressure together, or forcing at or past WL,
+   * extrude NaOCl into the periapex.
+   */
+  accidentRisk: {
+    v: { bound: 0.6, forceful: 0.4, atOrBeyondWL: 0.5, withinOneMm: 0.3, openEndedNearWL: 0.2 },
+    src: 'GROSSMAN', loc: 'Procedural accidents: hypochlorite extrusion',
+    note: 'Causes named in the texts: needle wedged in the canal, excessive pressure, needle at or beyond the apex, open-ended needle, wide or open apex. The weights are our model.',
+  } as Cited<{ bound: number; forceful: number; atOrBeyondWL: number; withinOneMm: number; openEndedNearWL: number }>,
+  /** a NaOCl accident caps the irrigation score */
+  accidentScoreCap: { v: 40, src: 'GROSSMAN', note: 'Our grading choice: a hypochlorite accident caps the step at 40.' } as Cited<number>,
+  /** default preparation assumed when shaping did not record one (same rule as the cone-fit step) */
+  assumedPrepTaper: { v: 0.04, src: 'COHEN', note: 'When step 06 did not record a shape, the apical size is the smallest of the canal\'s mafRange and the taper .04 (flagged as assumed).' } as Cited<number>,
   activationBenefit: {
     v: 'Activating the final irrigant (sonic, passive ultrasonic or manual dynamic) improves cleaning of the apical third and canal irregularities.',
     src: 'COHEN', loc: 'Irrigation: activation',

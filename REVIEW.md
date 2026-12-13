@@ -117,3 +117,28 @@ Clinical values live in `src/data/pulpTherapy.ts` (`PT.*`), teeth in `src/data/p
 - [ ] Restoration: primary molar SSC 1, composite/amalgam 0.6; young permanent molar after complete pulpotomy SSC 0.9; apexification with a post needed: post-core-crown 1.
 - [ ] Step weights: case 15, isolation 10, caries & pulp 20, haemostasis 20, material 20, restore & recall 15.
 - [ ] Haemostasis decision: proceeding on a bleeding pulp = 0; escalating a controllable bleed = 0.3; escalating before a fair trial of the limit = 0.7.
+
+## Step 07: irrigation
+
+Values live in `src/data/irrigation.ts` (`IRRIGANTS`, `NEEDLES`, `IRRIGATION.*`) and `src/data/clinical.ts`. Lines marked MODELLED are our simplification, not a textbook figure.
+
+### To verify
+- [ ] `IRRIGANTS.naocl.concs` offered: 0.5, 1, 2.5, 3, 5.25% (default 3%); `clinical.ts` `naoclConc` range 0.5-5.25% and `IRRIGATION.naoclCommonConc` 2.5-5.25% (Grossman 14e). Below 2.5% is an info note (more volume and time), not an error.
+- [ ] `clinical.ts` `edtaConc` = 17% (Cohen 12e). `IRRIGATION.edtaMinutes` = 1-3 min accepted; `edtaErosionMinutes` = 10 min graded as an error (MODELLED threshold from the erosion note in Cohen).
+- [ ] `IRRIGATION.edtaMlPerCanal` = 1-5 ml: MODELLED grading band.
+- [ ] `clinical.ts` `chxConc` = 2% (Cohen 12e), optional final rinse.
+- [ ] `IRRIGATION.precipitate` (Cohen 12e): NaOCl directly followed by CHX (or CHX by NaOCl) with no saline between = error; the brown precipitate is described as para-chloroaniline. Only saline is offered as the intermediate rinse (no distilled water or alcohol option).
+- [ ] `IRRIGATION.edtaChx`: EDTA straight into CHX = white precipitate, graded as a warning only. Please confirm your department teaches this.
+- [ ] Order rules MODELLED: no NaOCl = order score 0; EDTA before any NaOCl −0.2; no EDTA −0.3; NaOCl/CHX precipitate −0.6; EDTA/CHX −0.2. A final NaOCl rinse after EDTA is accepted, not required.
+- [ ] `clinical.ts` `needleShortOfWL` = 1-2 mm, loose, gentle pressure (Cohen 12e).
+- [ ] `clinical.ts` `needle30GOuterMm` = 0.31 mm and `NEEDLES.openEnded27.outerMm` = 0.41 mm (ISO 9626 regular wall). Please confirm.
+- [ ] `IRRIGATION.needleClearanceMm` = 0.02 mm: MODELLED; the needle binds where the prepared diameter (size/100 + taper × mm short) is below OD + 0.02. Consequence: a 30G needle is loose from 1.0 mm short in a 25/.08 canal, 2.0 mm in 25/.04 and 4.0 mm in 25/.02. When the preparation keeps the needle further than 2 mm back, the closest loose position is graded as ideal and an info note explains why.
+- [ ] `IRRIGATION.exchangeBeyondTipMm` = 1 mm (Boutsioukis et al., cited in Cohen 12e): irrigant exchange beyond a side-vented tip. Used for the drawing and the feedback text.
+- [ ] `IRRIGATION.needleDepthSoftMm` = 2 mm: MODELLED; depth score falls to zero 2 mm shallower than ideal. Any delivery less than 1 mm short scores 0.3 on depth and is an error.
+- [ ] `IRRIGATION.accidentRisk` MODELLED weights per delivery: bound needle 0.6, forceful pressure 0.4, needle at or past WL 0.5 (or 0.3 if under 1 mm short), open-ended needle within 2 mm 0.2. Risk ≥ 1.0 with NaOCl = hypochlorite accident. So a bound needle + forceful pressure is always an accident; a bound needle alone (0.6) or forceful pressure alone (0.4) is a warning.
+- [ ] `IRRIGATION.accidentScoreCap` = 40: our grading choice. Accident signs and management text from Grossman 14e (`accidentSigns`, `accidentManagement`). Please check the management wording against what your department teaches.
+- [ ] `IRRIGATION.naoclMinMlPerCanal` = 5 ml per canal in the irrigation step: our threshold.
+- [ ] Activation (Cohen 12e, `activationBenefit`): passive ultrasonic or sonic on NaOCl or EDTA = full marks, manual dynamic 0.7, CHX-only activation 0.5, none 0. No activation time or cycle count is graded.
+- [ ] `IRRIGATION.assumedPrepTaper` = .04 with the smallest `mafRange` size when step 06 did not record a shape (same rule as cone fit).
+- [ ] `07-irrigation/grade.ts` weights per canal: irrigant and concentration 10, order 20, needle (type 30%, depth 50%, not bound 20%) 20, volume (NaOCl 70%, EDTA volume/time 30%) 20, activation 10, safety 20 (our grading choice). Step score = mean over canals.
+- [ ] Show me protocol per canal: 3% NaOCl 5 ml; 17% EDTA 1 ml for 1 min; 3% NaOCl 2 ml with passive ultrasonic activation; saline 2 ml; 2% CHX 2 ml. All with a 30G side-vented needle at the closest loose position (at least 1 mm short), gentle pressure.
