@@ -60,6 +60,8 @@ export interface RootSpec {
   apex: V3;
   /** half-widths at the start of the free root: [mesiodistal, buccolingual] */
   halfWidth: V2;
+  /** apical-third curvature: lateral deflection (mm, tooth-local x,y) added at the apex */
+  curve?: V2;
 }
 
 export interface CanalSpec {
@@ -212,9 +214,13 @@ export interface CanalProgress {
   found: boolean;
   negotiated: boolean;
   /** file size used for negotiation, motion etc. */
-  negotiation?: { size: number; motion: 'watchWinding' | 'balancedForce' | 'filing' | 'rotary'; precurved: boolean; forced: boolean };
+  negotiation?: { size: number; motion: 'watchWinding' | 'balancedForce' | 'filing' | 'rotary'; precurved: boolean; forced: boolean; depth?: number };
   /** working length in mm from the reference cusp, as set by the learner */
   wl?: number;
+  /** current file depth while measuring (mm from the reference point) */
+  wlDepth?: number;
+  /** file size used to measure working length */
+  wlFile?: number;
   wlRadiographTaken?: boolean;
   /** shaped size/taper at the apex */
   shaped?: { size: number; taper: number };
@@ -233,6 +239,10 @@ export interface CanalsSlice {
   extirpated: boolean;
   explorerTaps: number;
   missedTaps: number;
+  /** working-length radiographs exposed */
+  wlExposures?: number;
+  /** the apex locator was read down to the 0.5 mark at least once */
+  locatorUsed?: boolean;
 }
 
 export interface ShapingSlice {

@@ -13,9 +13,9 @@ export function cameraFor(p: CameraPreset, spec: ToothSpec, aspect: number): [nu
     case 'lingual':
       return [[8, up * (L + 16 * far), -28 * far], [0, crownMid, 0]];
     case 'buccal':
-      return [[0, up * -2, 50 * far], [0, up * -3, 0]];
+      return [[0, up * -2, 66 * far], [0, up * -3.5, 0]];
     case 'cutaway':
-      return [[3, up * -1, 56 * far], [0, up * -4.5, 0]];
+      return [[4, up * 0, 74 * far], [0, up * -4, 0]];
     case 'apical':
       return [[16, up * -30, 30 * far], [0, up * -8, 0]];
     case 'dam':

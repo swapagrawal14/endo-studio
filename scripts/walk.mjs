@@ -5,7 +5,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });
 page.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 300)));
 page.on('console', (m) => { if (m.type() === 'error' || m.text().startsWith('[dbg]')) console.log('console:', m.text().slice(0, 300)); });
-await page.goto('http://localhost:4173/');
+await page.goto('http://localhost:' + (process.env.PORT ?? '4173') + '/');
 await page.evaluate(([f, lite]) => { const s = window.__endo.store.getState(); s.setView({ lite: lite === '1' }); s.startModule('rct'); s.setTooth(+f); }, [fdi, process.env.LITE ?? '1']);
 await page.waitForTimeout(1500);
 const ids = await page.evaluate(() => [...document.querySelectorAll('.rail-step')].map((b) => b.dataset.step));

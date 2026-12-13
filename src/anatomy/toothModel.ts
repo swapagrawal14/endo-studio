@@ -55,14 +55,14 @@ export function getToothModel(fdi: number, variantId?: string): ToothModel {
 function rootTube(r: RootSpec): Tube {
   const top: V3 = [r.start[0] * 0.7, r.start[1] * 0.7, Math.min(0.6, r.start[2] + 4)];
   const pts: V3[] = [top, r.start];
-  const straight: V3 = [r.start[0], r.start[1], r.apex[2]];
-  const N = 7;
+  const cv = r.curve ?? [0, 0];
+  const N = 9;
   for (let i = 1; i <= N; i++) {
     const u = i / N;
-    const b = Math.pow(u, 2.2);
+    const b = Math.pow(u, 2.4);
     pts.push([
-      r.start[0] + (straight[0] - r.start[0]) * u + (r.apex[0] - straight[0]) * b,
-      r.start[1] + (straight[1] - r.start[1]) * u + (r.apex[1] - straight[1]) * b,
+      r.start[0] + (r.apex[0] - r.start[0]) * u + cv[0] * b,
+      r.start[1] + (r.apex[1] - r.start[1]) * u + cv[1] * b,
       r.start[2] + (r.apex[2] - r.start[2]) * u,
     ]);
   }

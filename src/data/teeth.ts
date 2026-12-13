@@ -20,7 +20,7 @@ const W = (v: CrownDims, note?: string): Cited<CrownDims> => ({ v, src: 'WHEELER
 /* helpers                                                             */
 /* ------------------------------------------------------------------ */
 
-const root = (id: string, label: string, start: V3, apex: V3, halfWidth: V2): RootSpec => ({ id, label, start, apex, halfWidth });
+const root = (id: string, label: string, start: V3, apex: V3, halfWidth: V2, curve?: V2): RootSpec => ({ id, label, start, apex, halfWidth, curve });
 
 /**
  * Build a canal centreline. The canal drops from its orifice to where its root leaves the trunk,
@@ -28,25 +28,20 @@ const root = (id: string, label: string, start: V3, apex: V3, halfWidth: V2): Ro
  * The terminus (apical foramen / constriction region) sits 0.5 mm coronal to the anatomic apex
  * (Kuttler 1955: foramen deviates from the apex by ~0.5 mm on average).
  */
-export function canalPath(orifice: V3, r: RootSpec, offset: V2 = [0, 0], mergeToRootAxis = 1): V3[] {
+export function canalPath(orifice: V3, r: RootSpec, offset: V2 = [0, 0]): V3[] {
   const pts: V3[] = [];
   const s: V3 = [r.start[0] + (orifice[0] - r.start[0]) * 0.65, r.start[1] + (orifice[1] - r.start[1]) * 0.65, r.start[2]];
   const end: V3 = [r.apex[0] + offset[0], r.apex[1] + offset[1], r.apex[2] + 0.5];
-  // straight-down reference apex under s, at the end depth
-  const straight: V3 = [s[0], s[1], end[2]];
+  const cv = r.curve ?? [0, 0];
   pts.push(orifice);
-  // ease from orifice into the root start
   pts.push([(orifice[0] + s[0]) / 2, (orifice[1] + s[1]) / 2, (orifice[2] + s[2]) / 2]);
-  const N = 7;
+  const N = 9;
   for (let i = 0; i <= N; i++) {
     const u = i / N;
     const bend = Math.pow(u, 2.4);
-    // canals inside a two-canal root converge towards the root axis with depth (mergeToRootAxis)
-    const conv = 1 - (1 - mergeToRootAxis) * u;
-    const lateral: V2 = [(s[0] - r.start[0]) * (conv - 1) * u, (s[1] - r.start[1]) * (conv - 1) * u];
     pts.push([
-      s[0] + (straight[0] - s[0]) * u + (end[0] - straight[0]) * bend + lateral[0] * 0,
-      s[1] + (straight[1] - s[1]) * u + (end[1] - straight[1]) * bend + lateral[1] * 0,
+      s[0] + (end[0] - s[0]) * u + cv[0] * bend,
+      s[1] + (end[1] - s[1]) * u + cv[1] * bend,
       s[2] + (end[2] - s[2]) * u,
     ]);
   }
@@ -124,14 +119,14 @@ interface ClassTemplate {
 const ACC = (v: AccessShape, note: string): Cited<AccessShape> => ({ v, src: 'GROSSMAN', loc: 'Access cavity preparation, tooth-by-tooth outlines', note });
 
 /** Single-rooted anterior root */
-const antRoot = (len: number, hw: V2, labialTilt = 0.2): RootSpec[] => [root('R', 'Root', [0, 0, -1], [0, labialTilt, -len], hw)];
+const antRoot = (len: number, hw: V2, labialTilt = 0.2, curve: V2 = [0, 0]): RootSpec[] => [root('R', 'Root', [0, 0, -1], [0, labialTilt, -len], hw, curve)];
 
 const MAX: Record<ToothClass, ClassTemplate> = {
   centralIncisor: {
     name: 'Maxillary central incisor',
     crown: W({ length: 10.5, mdCrown: 8.5, mdCervix: 7.0, blCrown: 7.0, blCervix: 6.0 }),
     rootLength: { v: 13, src: 'WHEELER' },
-    roots: antRoot(13, [3.2, 2.9]),
+    roots: antRoot(13, [3.2, 2.9], 0.2, [-0.35, 0.2]),
     variants: (r) => [{
       id: 'I', label: '1 canal', vertucci: 'Type I', isDefault: true,
       prevalence: { v: '~100% one canal', src: 'VERTUCCI' },
@@ -144,7 +139,7 @@ const MAX: Record<ToothClass, ClassTemplate> = {
     name: 'Maxillary lateral incisor',
     crown: W({ length: 9.0, mdCrown: 6.5, mdCervix: 5.0, blCrown: 6.0, blCervix: 5.0 }),
     rootLength: { v: 13, src: 'WHEELER' },
-    roots: [root('R', 'Root', [0, 0, -1], [-1.0, 0.2, -13], [2.4, 2.5])], // distal apical curve is common
+    roots: [root('R', 'Root', [0, 0, -1], [0, 0.2, -13], [2.4, 2.5], [-1.7, -0.4])], // distal (and palatal) apical curve is common
     variants: (r) => [{
       id: 'I', label: '1 canal', vertucci: 'Type I', isDefault: true,
       prevalence: { v: '~100% one canal; apical third often curves distally/palatally', src: 'VERTUCCI' },
@@ -157,7 +152,7 @@ const MAX: Record<ToothClass, ClassTemplate> = {
     name: 'Maxillary canine',
     crown: W({ length: 10.0, mdCrown: 7.5, mdCervix: 5.5, blCrown: 8.0, blCervix: 7.0 }),
     rootLength: { v: 17, src: 'WHEELER' },
-    roots: antRoot(17, [2.7, 3.4]),
+    roots: antRoot(17, [2.7, 3.4], 0.2, [-0.6, 0]),
     variants: (r) => [{
       id: 'I', label: '1 canal', vertucci: 'Type I', isDefault: true,
       prevalence: { v: '~100% one canal, oval buccolingually', src: 'VERTUCCI' },
@@ -170,7 +165,7 @@ const MAX: Record<ToothClass, ClassTemplate> = {
     name: 'Maxillary first premolar',
     crown: W({ length: 8.5, mdCrown: 7.0, mdCervix: 5.0, blCrown: 9.0, blCervix: 8.0 }),
     rootLength: { v: 14, src: 'WHEELER' },
-    roots: [root('B', 'Buccal', [0, 1.9, -5], [0, 2.6, -14], [1.6, 1.5]), root('P', 'Palatal', [0, -1.9, -5], [0, -2.6, -13.5], [1.6, 1.5])],
+    roots: [root('B', 'Buccal', [0, 1.9, -5], [0, 2.4, -14], [1.6, 1.5], [-0.55, 0.25]), root('P', 'Palatal', [0, -1.9, -5], [0, -2.4, -13.5], [1.6, 1.5], [-0.45, -0.2])],
     trunk: 5,
     variants: (r) => [
       {
@@ -204,7 +199,7 @@ const MAX: Record<ToothClass, ClassTemplate> = {
     name: 'Maxillary second premolar',
     crown: W({ length: 8.5, mdCrown: 7.0, mdCervix: 5.0, blCrown: 9.0, blCervix: 8.0 }, 'Wheeler lists crown length 8.5 for both maxillary premolars (some editions 8.0 for the second).'),
     rootLength: { v: 14, src: 'WHEELER' },
-    roots: [root('R', 'Root', [0, 0, -1], [-0.3, 0.2, -14], [2.2, 3.5])],
+    roots: [root('R', 'Root', [0, 0, -1], [0, 0.2, -14], [2.2, 3.5], [-0.6, 0])],
     variants: (r) => {
       const b = canal('B', 'Buccal', r[0], [0, 1.4, 0], { offset: [0, 0.3], maf: [30, 40] });
       const p = canal('P', 'Palatal', r[0], [0, -1.4, 0], { offset: [0, -0.3], maf: [30, 40] });
@@ -227,9 +222,9 @@ const MAX: Record<ToothClass, ClassTemplate> = {
     crown: W({ length: 7.5, mdCrown: 10.0, mdCervix: 8.0, blCrown: 11.0, blCervix: 10.0 }),
     rootLength: { v: 13, src: 'WHEELER', note: 'Buccal roots 12 mm, palatal 13 mm.' },
     roots: [
-      root('MB', 'Mesiobuccal', [2.4, 2.4, -4], [1.7, 3.0, -12], [1.25, 2.1]),
-      root('DB', 'Distobuccal', [-2.4, 2.4, -4], [-2.9, 2.8, -11.5], [1.2, 1.45]),
-      root('P', 'Palatal', [0.2, -2.6, -4], [0, -4.7, -13], [1.8, 1.7]),
+      root('MB', 'Mesiobuccal', [2.4, 2.4, -4], [2.5, 3.0, -12], [1.25, 2.1], [-2.3, 0]),
+      root('DB', 'Distobuccal', [-2.4, 2.4, -4], [-3.2, 2.8, -11.5], [1.2, 1.45], [0.7, 0]),
+      root('P', 'Palatal', [0.2, -2.6, -4], [0, -4.6, -13], [1.8, 1.7], [0, 0.9]),
     ],
     trunk: 4,
     variants: (r) => {
@@ -252,9 +247,9 @@ const MAX: Record<ToothClass, ClassTemplate> = {
     crown: W({ length: 7.0, mdCrown: 9.0, mdCervix: 7.0, blCrown: 11.0, blCervix: 10.0 }),
     rootLength: { v: 12, src: 'WHEELER', note: 'Buccal 11 mm, palatal 12 mm.' },
     roots: [
-      root('MB', 'Mesiobuccal', [2.0, 2.3, -3.5], [1.5, 2.7, -11], [1.15, 1.9]),
-      root('DB', 'Distobuccal', [-2.0, 2.3, -3.5], [-2.3, 2.4, -10.5], [1.1, 1.35]),
-      root('P', 'Palatal', [0, -2.3, -3.5], [-0.2, -3.8, -12], [1.7, 1.6]),
+      root('MB', 'Mesiobuccal', [2.0, 2.3, -3.5], [2.0, 2.7, -11], [1.15, 1.9], [-1.3, 0]),
+      root('DB', 'Distobuccal', [-2.0, 2.3, -3.5], [-2.6, 2.4, -10.5], [1.1, 1.35], [0.45, 0]),
+      root('P', 'Palatal', [0, -2.3, -3.5], [-0.2, -3.8, -12], [1.7, 1.6], [0, 0.7]),
     ],
     trunk: 3.5,
     variants: (r) => {
@@ -277,7 +272,7 @@ const MAX: Record<ToothClass, ClassTemplate> = {
     crown: W({ length: 6.5, mdCrown: 8.5, mdCervix: 6.5, blCrown: 10.0, blCervix: 9.5 }),
     rootLength: { v: 11, src: 'WHEELER' },
     roots: [
-      root('MB', 'Mesiobuccal', [1.6, 1.9, -3], [0.9, 2.0, -10.5], [1.2, 1.7]),
+      root('MB', 'Mesiobuccal', [1.6, 1.9, -3], [1.4, 2.0, -10.5], [1.2, 1.7], [-0.9, 0]),
       root('DB', 'Distobuccal', [-1.6, 1.9, -3], [-1.6, 1.8, -10], [1.1, 1.3]),
       root('P', 'Palatal', [0, -2.0, -3], [-0.2, -2.6, -11], [1.6, 1.5]),
     ],
@@ -299,7 +294,7 @@ const MAND: Record<ToothClass, ClassTemplate> = {
     name: 'Mandibular central incisor',
     crown: W({ length: 9.0, mdCrown: 5.0, mdCervix: 3.5, blCrown: 6.0, blCervix: 5.3 }),
     rootLength: { v: 12.5, src: 'WHEELER' },
-    roots: antRoot(12.5, [1.75, 2.9], 0),
+    roots: antRoot(12.5, [1.75, 2.9], 0, [-0.3, 0.3]),
     variants: (r) => incisorVariants(r, [0.6, 0.14], { I: '~70%', II: '~5%', III: '~22%' }),
     accessShape: 'ovalIncisal', accessNote: 'Narrow oval, elongated incisogingivally on the lingual surface; extend towards the incisal edge to reach a lingual canal.',
     chamber: { floorZ: -1, roofZ: 5.0, halfMD: 1.0, halfBL: 1.5 }, cusps: [], anterior: true,
@@ -308,7 +303,7 @@ const MAND: Record<ToothClass, ClassTemplate> = {
     name: 'Mandibular lateral incisor',
     crown: W({ length: 9.5, mdCrown: 5.5, mdCervix: 4.0, blCrown: 6.5, blCervix: 5.8 }),
     rootLength: { v: 14, src: 'WHEELER' },
-    roots: antRoot(14, [1.9, 3.1], 0),
+    roots: antRoot(14, [1.9, 3.1], 0, [-0.35, 0.3]),
     variants: (r) => incisorVariants(r, [0.6, 0.14], { I: '~75%', II: '~5%', III: '~18%' }),
     accessShape: 'ovalIncisal', accessNote: 'Narrow oval, elongated incisogingivally on the lingual surface.',
     chamber: { floorZ: -1, roofZ: 5.3, halfMD: 1.1, halfBL: 1.6 }, cusps: [], anterior: true,
@@ -317,7 +312,7 @@ const MAND: Record<ToothClass, ClassTemplate> = {
     name: 'Mandibular canine',
     crown: W({ length: 11.0, mdCrown: 7.0, mdCervix: 5.5, blCrown: 7.5, blCervix: 7.0 }),
     rootLength: { v: 16, src: 'WHEELER' },
-    roots: antRoot(16, [2.6, 3.4], 0),
+    roots: antRoot(16, [2.6, 3.4], 0, [-0.5, 0]),
     variants: (r) => {
       const c = canal('C', 'Canal', r[0], [0, 0, 0], { rO: 0.7, rA: 0.18, maf: [40, 50] });
       const la = canal('La', 'Labial', r[0], [0, 1.1, 0], { rO: 0.45, maf: [30, 40], offset: [0, 0.2] });
@@ -334,7 +329,7 @@ const MAND: Record<ToothClass, ClassTemplate> = {
     name: 'Mandibular first premolar',
     crown: W({ length: 8.5, mdCrown: 7.0, mdCervix: 5.0, blCrown: 7.5, blCervix: 6.5 }),
     rootLength: { v: 14, src: 'WHEELER' },
-    roots: [root('R', 'Root', [0, 0, -1], [0, 0.2, -14], [2.4, 3.0])],
+    roots: [root('R', 'Root', [0, 0, -1], [0, 0.2, -14], [2.4, 3.0], [-0.5, 0])],
     variants: (r) => {
       const c = canal('C', 'Canal', r[0], [0, 0.2, 0], { rO: 0.55, maf: [30, 40] });
       const [b, l] = splitApically(c, 'B', 'L', 1.0, 0.5);
@@ -351,7 +346,7 @@ const MAND: Record<ToothClass, ClassTemplate> = {
     name: 'Mandibular second premolar',
     crown: W({ length: 8.0, mdCrown: 7.0, mdCervix: 5.0, blCrown: 8.0, blCervix: 7.0 }),
     rootLength: { v: 14.5, src: 'WHEELER' },
-    roots: [root('R', 'Root', [0, 0, -1], [-0.3, 0.1, -14.5], [2.4, 3.0])],
+    roots: [root('R', 'Root', [0, 0, -1], [0, 0.1, -14.5], [2.4, 3.0], [-0.55, 0])],
     variants: (r) => {
       const c = canal('C', 'Canal', r[0], [0, 0.1, 0], { rO: 0.55, maf: [30, 40] });
       const [b, l] = splitApically(c, 'B', 'L', 0.9, 0.6);
@@ -368,7 +363,7 @@ const MAND: Record<ToothClass, ClassTemplate> = {
     name: 'Mandibular first molar',
     crown: W({ length: 7.5, mdCrown: 11.0, mdCervix: 9.0, blCrown: 10.5, blCervix: 9.0 }),
     rootLength: { v: 14, src: 'WHEELER', note: 'Mesial 14 mm, distal ~13 mm.' },
-    roots: [root('M', 'Mesial', [2.6, 0, -3], [1.5, 0, -14], [1.25, 3.4]), root('D', 'Distal', [-2.7, 0, -3], [-3.1, 0, -13], [1.4, 2.9])],
+    roots: [root('M', 'Mesial', [2.6, 0, -3], [2.4, 0, -14], [1.25, 3.4], [-2.4, 0]), root('D', 'Distal', [-2.7, 0, -3], [-3.0, 0, -13], [1.4, 2.9], [-0.6, 0])],
     trunk: 3,
     variants: (r) => {
       const mb = canal('MB', 'Mesiobuccal', r[0], [2.4, 1.7, 0], { maf: [25, 35], offset: [0, 1.0], rO: 0.38 });
@@ -392,7 +387,7 @@ const MAND: Record<ToothClass, ClassTemplate> = {
     name: 'Mandibular second molar',
     crown: W({ length: 7.0, mdCrown: 10.5, mdCervix: 8.0, blCrown: 10.0, blCervix: 9.0 }),
     rootLength: { v: 13, src: 'WHEELER' },
-    roots: [root('M', 'Mesial', [2.4, 0, -3], [1.6, 0, -13], [1.2, 3.2]), root('D', 'Distal', [-2.4, 0, -3], [-2.6, 0, -12.5], [1.3, 2.8])],
+    roots: [root('M', 'Mesial', [2.4, 0, -3], [2.2, 0, -13], [1.2, 3.2], [-1.9, 0]), root('D', 'Distal', [-2.4, 0, -3], [-2.5, 0, -12.5], [1.3, 2.8], [-0.5, 0])],
     trunk: 3,
     variants: (r) => {
       const mb = canal('MB', 'Mesiobuccal', r[0], [2.2, 1.5, 0], { maf: [25, 35], offset: [0, 0.9] });
@@ -413,7 +408,7 @@ const MAND: Record<ToothClass, ClassTemplate> = {
     name: 'Mandibular third molar',
     crown: W({ length: 7.0, mdCrown: 10.0, mdCervix: 7.5, blCrown: 9.5, blCervix: 9.0 }),
     rootLength: { v: 11, src: 'WHEELER' },
-    roots: [root('M', 'Mesial', [2.1, 0, -3], [0.8, 0, -11], [1.2, 3.0]), root('D', 'Distal', [-2.1, 0, -3], [-2.0, 0, -10.5], [1.3, 2.6])],
+    roots: [root('M', 'Mesial', [2.1, 0, -3], [1.6, 0, -11], [1.2, 3.0], [-1.5, 0]), root('D', 'Distal', [-2.1, 0, -3], [-2.0, 0, -10.5], [1.3, 2.6], [-0.4, 0])],
     trunk: 3,
     variants: (r) => [{
       id: '3C', label: '3 canals (MB, ML, D)', isDefault: true,
@@ -447,7 +442,7 @@ const CLASS_BY_DIGIT: ToothClass[] = ['centralIncisor', 'lateralIncisor', 'canin
 
 function schneiderAngle(path: V3[]): number {
   // Schneider: line along the coronal canal, line from the point where curvature begins to the apex.
-  const a = path[1], b = path[Math.floor(path.length * 0.45)];
+  const a = path[2], b = path[Math.floor(path.length * 0.45)];
   const c = path[Math.floor(path.length * 0.6)], d = path[path.length - 1];
   const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   const v = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
