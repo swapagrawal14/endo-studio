@@ -60,7 +60,7 @@ const nbCells = new Set<string>();
 export const activeField = () => field;
 export const activeNeighbour = () => neighbour ?? null;
 
-const STAIN_ENAMEL: V3 = [0.5, 0.36, 0.22];
+const STAIN_ENAMEL: V3 = [0.42, 0.29, 0.17];
 const STAIN_DENTIN: V3 = [0.62, 0.43, 0.2];
 
 /**
@@ -84,7 +84,7 @@ export function ensureField(force = false): PrepField {
     if (x < lo[0] || y < lo[1] || z < lo[2] || x > hi[0] || y > hi[1] || z > hi[2]) return rgb;
     const d = cariesSdf(les, [x, y, z]);
     if (d > 0.12) return rgb;
-    const t = Math.min(1, (0.12 - d) / 0.2);
+    const t = Math.min(1, (0.12 - d) / 0.14);
     const deep = -s.grid.sample(s.grid.outer0, x, y, z) > (z > 0 ? m.enamelThickness(z) : 0);
     const c2 = deep ? STAIN_DENTIN : STAIN_ENAMEL;
     return [rgb[0] + (c2[0] - rgb[0]) * t, rgb[1] + (c2[1] - rgb[1]) * t, rgb[2] + (c2[2] - rgb[2]) * t];

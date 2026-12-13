@@ -139,7 +139,8 @@ export function Panel({ onComplete }: StepPanelProps) {
         <span><b>Press and hold on the lesion to drill.</b> Hold still to sink along the bur, slide to cut sideways at that depth. Release and press again to start a new depth. Drag the background to rotate; <b>X-ray</b> shows the pulp.</span>
       </div>
       <div className="card cv-brief">
-        <b>{c.title}</b> · {CLASS_INFO[c.cls].title} · {material === 'amalgam' ? 'Amalgam' : 'Composite'} preparation
+        <b>{c.title}</b>
+        <span>{CLASS_INFO[c.cls].title} · {material === 'amalgam' ? 'Amalgam' : 'Composite'} preparation</span>
         <small>{c.approach}.</small>
       </div>
       <div className="label">Bur <Tip src="STURDEVANT" loc="Burs for tooth preparation">{CAVITY.bur245.note} {CAVITY.bur330.note} {CAVITY.burRound4.note}</Tip></div>

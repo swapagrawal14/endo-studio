@@ -142,3 +142,42 @@ Values live in `src/data/irrigation.ts` (`IRRIGANTS`, `NEEDLES`, `IRRIGATION.*`)
 - [ ] `IRRIGATION.assumedPrepTaper` = .04 with the smallest `mafRange` size when step 06 did not record a shape (same rule as cone fit).
 - [ ] `07-irrigation/grade.ts` weights per canal: irrigant and concentration 10, order 20, needle (type 30%, depth 50%, not bound 20%) 20, volume (NaOCl 70%, EDTA volume/time 30%) 20, activation 10, safety 20 (our grading choice). Step score = mean over canals.
 - [ ] Show me protocol per canal: 3% NaOCl 5 ml; 17% EDTA 1 ml for 1 min; 3% NaOCl 2 ml with passive ultrasonic activation; saline 2 ml; 2% CHX 2 ml. All with a 30G side-vented needle at the closest loose position (at least 1 mm short), gentle pressure.
+
+## Cavity preparation module (`src/modules/cavity-prep`)
+
+Values live in `src/data/cavityPrep.ts` (`CAVITY.*`, Sturdevant 7e unless another source is named); cases in `src/data/cavityCases.ts`. Lines marked MODELLED are our grading or simulation choices, not textbook figures.
+
+### To verify
+- [ ] `CAVITY.amalgamPulpalIntoDentinMm` = 0.1-0.2 mm and `amalgamInitialDepthMm` = 1.5-2 mm (Class I amalgam, initial preparation).
+- [ ] `CAVITY.amalgamDepthAcceptMm` = 0.05-0.6 mm: MODELLED full-marks band for the pulpal floor (0 marks 0.5 mm beyond either edge).
+- [ ] `CAVITY.amalgamAxialIntoDentinMm` = 0.5 mm (Class II box, Class III/V amalgam). 7e also teaches 0.2 mm for a Class II box: please confirm your department's figure. `axialAcceptMm` = 0.1-0.9 mm is MODELLED to accept both.
+- [ ] `CAVITY.amalgamRootAxialDepthMm` = 0.75 mm where a Class V margin is on root surface.
+- [ ] `CAVITY.amalgamPitIntoDentinMm` = 0.1-0.2 mm for facial/lingual pits (Marzouk).
+- [ ] `CAVITY.isthmusIdealFractionICD` = 1/4 of the intercuspal distance (Sturdevant); `isthmusLimitFractionICD` = 1/3 (Marzouk) graded as an error above it. ICD is measured between the model's mean buccal and lingual cusp tips.
+- [ ] `CAVITY.isthmusMinMm` = 0.8 mm (245 head diameter).
+- [ ] `CAVITY.marginalRidgeMolarMm` = 1.6 mm, `marginalRidgePremolarMm` = 1.2 mm.
+- [ ] `CAVITY.proximalClearanceMm` = 0.2-0.5 mm facial/lingual clearance of the contact; `gingivalClearanceMm` = 0.5 mm. `clearanceOverMm` = 1.2 mm is MODELLED (over-extended beyond it; 0.5-1.2 mm scores 80%).
+- [ ] `CAVITY.compositeBevelClassIIIMm` 0.5-1 mm, `compositeBevelClassIVMm` 0.5-2 mm, `compositeBevelClassVMm` 0.5-1 mm; no bevel on posterior occlusal composite or amalgam margins (90° butt joint).
+- [ ] `CAVITY.bur245` 0.8 × 3 mm head; `bur330` 0.8 × 1.5 mm (please confirm the 330 diameter); `burRound2` ~1 mm; `burRound4` 1.4 mm.
+- [ ] `CAVITY.rdtSafeMm` = 0.5 mm (Murray 2003): below it graded high risk; `rdtNoLinerMm` = 2 mm (no liner needed). `rdtModerateMm` = 1 mm is a MODELLED display band (0.5-1 mm "liner advised"), not graded. When deep caries forces the ideal itself below 0.5 mm, the learner is only marked down for going deeper than the ideal.
+- [ ] `CAVITY.amalgamWallConvergenceDeg` = 1-8° per facial/lingual wall: MODELLED band (Sturdevant says "slight" convergence, no number); ideal outline drawn at 4.5°.
+- [ ] `CAVITY.amalgamPerpWallDeg` = ±5° for pit and Class V amalgam walls (measured against the bur axis): MODELLED.
+- [ ] `CAVITY.pearBurTaperDeg` = 3° per side for the 245/330 head: MODELLED.
+- [ ] `CAVITY.outlineToleranceMm` = 0.35 mm: MODELLED; cuts within it are not counted as over-extension.
+- [ ] `CAVITY.cariesLeftToleranceMm3` = 0.05 mm³: MODELLED (one voxel is 0.0156 mm³).
+- [ ] `CAVITY.unsupportedEnamelMm2` = 0.4 mm²: MODELLED flag for undermined enamel under amalgam.
+- [ ] `CAVITY.neighbourDamageMm3` = 0.02 mm³: MODELLED; any larger cut into the adjacent tooth costs 15 marks.
+- [ ] `CAVITY.burSinkHighSpeedMmS` = 1.2, `burSinkLowSpeedMmS` = 0.6 mm/s: MODELLED feel of the drill.
+- [ ] Material indications per case (`cavityCases.ts` `materials`): amalgam accepted on the distal of 13 (poor moisture control); amalgam not offered on 12 (palatal pit) or 11 Class IV; both offered on posterior teeth and the 36 Class V. Glass ionomer for Class V is mentioned but not simulated.
+- [ ] Lesion sizes and positions in `cavityCases.ts` are MODELLED teaching geometry, kept at least ~0.7 mm from the model pulp so the ideal preparation does not expose it.
+
+### Grading choices
+- [ ] Design step (`steps/01-case/grade.ts`): class 55, material 45; an indicated-but-second-choice material scores 40% of its share, a contra-indicated one 0.
+- [ ] Preparation step (`steps/02-prep/grade.ts` `PREP_WEIGHTS`): caries 20, depth 20, outline 20, outline form (isthmus, ridges, box) 15, walls 10 (amalgam only), pulp 15, bevel 10 (when indicated), unwanted bevel 5, unsupported enamel 5 (amalgam only). Exposure caps the step at 40; nicking the adjacent tooth subtracts 15. Weights are renormalised over the parts that apply to the case.
+- [ ] Module weights: design 20, preparation 80.
+
+### How the simulator measures (for review, not textbook values)
+- Depth into dentin: the flat Class I/II pulpal floor is read normal to the surface (distance below the uncut surface minus the model's enamel thickness); axial walls, pits and Class V floors are read along the bur, with the enamel thickness divided by the surface inclination.
+- Wall angle: occlusal walls are read across the isthmus, 0.3 mm and up to 1.5 mm above the floor; other walls at two depths below the local surface. + means converging toward the surface.
+- Isthmus: only where the ideal outline is the plain fissure width (where it widens to take in caries, it is not counted).
+- Voxels are 0.25 mm; floor and wall positions are interpolated between voxels.
