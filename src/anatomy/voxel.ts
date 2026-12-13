@@ -39,6 +39,8 @@ export class VoxelGrid {
   pulp0: Float32Array;
   version = 0;
   removedVoxels = 0;
+  /** optional per-vertex tint applied when meshing (e.g. a module staining caries); null = plain tooth */
+  colorHook: ((x: number, y: number, z: number, rgb: V3) => V3) | null = null;
 
   constructor(public model: ToothModel, h = 0.25) {
     this.h = h;
@@ -217,6 +219,7 @@ export class VoxelGrid {
             const f = smoothstep(0.35, 0.0, pu) * smoothstep(ch.floorZ + 0.7, ch.floorZ + 0.1, z);
             r += (FLOOR[0] - r) * f; gg += (FLOOR[1] - gg) * f; bb += (FLOOR[2] - bb) * f;
           }
+          if (this.colorHook) [r, gg, bb] = this.colorHook(x, y, z, [r, gg, bb]);
           col.push(r, gg, bb);
         }
       }

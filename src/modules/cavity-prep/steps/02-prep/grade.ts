@@ -140,7 +140,7 @@ export function gradePrep(m: CavityMetrics, c: PrepContext): StepResult {
   } else {
     parts.push({ w: W.pulp, v: 1 });
     if (m.rdtMm < CAVITY.rdtSafeMm.v) f.push(fb('warn', `Deep lesion: ${mm(m.rdtMm)} of dentin left over the pulp. Place a liner before restoring.`, 'MURRAY'));
-    else if (m.rdtMm < CAVITY.rdtNoLinerMm.v) f.push(fb('info', `${mm(m.rdtMm)} of dentin left over the pulp. Around 2 mm protects the pulp without a liner or base.`, 'STURDEVANT', CAVITY.rdtNoLinerMm.loc));
+    else if (m.rdtMm < CAVITY.rdtNoLinerMm.v) f.push(fb('info', `${mm(m.rdtMm)} of dentin left over the pulp (about ${CAVITY.rdtNoLinerMm.v} mm protects it without a liner or base).`, 'STURDEVANT', CAVITY.rdtNoLinerMm.loc));
     else f.push(fb('good', `${mm(m.rdtMm)} of dentin protects the pulp.`, 'STURDEVANT', CAVITY.rdtNoLinerMm.loc));
   }
 

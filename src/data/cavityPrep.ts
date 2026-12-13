@@ -117,7 +117,7 @@ export const CAVITY = {
     note: 'About 2 mm of remaining dentin protects the pulp without a liner or base.',
   } as Cited<number>,
   cariesCompleteRemoval: {
-    v: 'Remove all soft (infected) carious dentin from the walls and the DEJ', src: 'STURDEVANT', loc: 'Final tooth preparation: removal of remaining caries',
+    v: 'Remove all soft (infected) carious dentin from the walls and the DEJ', src: 'STURDEVANT', loc: 'Removal of remaining caries',
     note: 'Near the pulp, selective removal leaving firm affected dentin is acceptable; this simulator grades removal of the soft carious dentin it shows.',
   } as Cited<string>,
   unsupportedEnamelAmalgam: {

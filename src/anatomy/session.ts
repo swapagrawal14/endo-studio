@@ -56,3 +56,9 @@ export function resetCarve(s: Session) {
   const all = s.grid.meshAll();
   listeners.forEach((l) => l(all, ['*']));
 }
+
+/** remesh every chunk after the grid was changed directly (a module writing grid.solid itself) */
+export function remeshAll(s: Session) {
+  const all = s.grid.meshAll();
+  listeners.forEach((l) => l(all, ['*']));
+}
