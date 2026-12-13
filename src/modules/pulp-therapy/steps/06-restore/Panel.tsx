@@ -10,12 +10,14 @@ import { PulpXray } from '../../PulpXray';
 import { RESTORATION_LABELS } from '../../procedures';
 import { usePulp, useCurrentCase, useProc, type RestorationId } from '../../state';
 import { idealRest } from '../../ideal';
+import { useCutaway } from '../../ui';
 import { Choice, Slider } from '../../ui';
 import { gradeRestore } from './grade';
 
 const RESTS = Object.keys(RESTORATION_LABELS) as RestorationId[];
 
 export function Panel({ onComplete }: StepPanelProps) {
+  useCutaway(false);
   const c = useCurrentCase();
   const proc = useProc();
   const a = usePulp((s) => s.rest);

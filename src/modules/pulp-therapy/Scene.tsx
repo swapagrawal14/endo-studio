@@ -11,6 +11,16 @@ import { SUCCESSORS } from '../../data/pulpTeeth';
 import { family } from './procedures';
 import { usePulp, useCurrentCase, useProc } from './state';
 import { bleedingStopped } from './steps/04-hemostasis/grade';
+import { polyAlong } from './canal';
+import type { V3 } from '../../core/types';
+
+function CanalFill({ path, fromEnd, toEnd, radius, color }: { path: V3[]; fromEnd: number; toEnd: number; radius: number; color: string }) {
+  const geo = useMemo(() => {
+    const pts = polyAlong(path, fromEnd, toEnd).map((p) => new THREE.Vector3(...p));
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, radius, 12, false);
+  }, [path, fromEnd, toEnd, radius]);
+  return <mesh geometry={geo} renderOrder={6}><meshPhysicalMaterial color={color} roughness={0.5} clearcoat={0.3} /></mesh>;
+}
 
 export function PulpScene({ phase }: { phase: 'case' | 'prep' | 'hemo' | 'material' | 'restore' }) {
   const fdi = useApp((s) => s.proc.case.fdi);
@@ -49,6 +59,17 @@ export function PulpScene({ phase }: { phase: 'case' | 'prep' | 'hemo' | 'materi
           <meshPhysicalMaterial color={mat.color} roughness={0.55} clearcoat={0.3} />
         </mesh>
       )}
+      {(phase === 'material' || phase === 'restore') && st.done.material && mat && fam === 'canal' && model.canals.map((cm) => {
+        const end = st.prep.wlShortMm;
+        const plug = proc === 'apexification' && ['mta', 'biodentine'].includes(st.mat.material!) ? st.mat.layerMm : 99;
+        const r = Math.max(0.3, (proc === 'apexification' ? cm.spec.rApex : cm.spec.rOrifice) * 0.85);
+        return (
+          <group key={cm.spec.id}>
+            <CanalFill path={cm.spec.path} fromEnd={proc === 'apexification' ? end + plug : 99} toEnd={proc === 'apexification' ? end : Math.max(-3, end - st.mat.fillMm)} radius={r} color={mat.color} />
+            {proc === 'apexification' && phase === 'restore' && st.done.restore && plug < 99 && <CanalFill path={cm.spec.path} fromEnd={99} toEnd={end + plug} radius={r * 0.9} color={MATERIALS.gp.color} />}
+          </group>
+        );
+      })}
     </group>
   );
 }

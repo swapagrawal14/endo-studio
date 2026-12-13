@@ -10,12 +10,14 @@ import { ProcBanner } from '../../ProcBanner';
 import { AGENT_LABELS, family, hemostasisLimit } from '../../procedures';
 import { usePulp, useCurrentCase, type HemoAgent } from '../../state';
 import { idealHemo } from '../../ideal';
+import { useCutaway } from '../../ui';
 import { Choice, Slider } from '../../ui';
 import { POINTS_TO_DRY, bleedingStopped, gradeHemostasis } from './grade';
 
 const AGENTS = Object.keys(AGENT_LABELS) as HemoAgent[];
 
 export function Panel({ onComplete }: StepPanelProps) {
+  useCutaway(true);
   const c = useCurrentCase();
   const proc = c.answer;
   const fam = family(proc);

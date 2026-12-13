@@ -9,7 +9,7 @@ export const step: StepDef = {
   goal: 'Remove caries and the pulp tissue the procedure calls for',
   icon: 'content_cut',
   weight: 20,
-  focus: { enamel: 'ghost', pulp: 'highlight', canals: 'ghost', gingiva: 'hidden', bone: 'hidden', dam: 'hidden', camera: 'cutaway', cutaway: true },
+  focus: { enamel: 'solid', pulp: 'highlight', canals: 'ghost', gingiva: 'hidden', bone: 'hidden', dam: 'hidden', camera: 'cutaway', cutaway: true },
   Panel,
   Scene: () => createElement(PulpScene, { phase: 'prep' }),
   note: {

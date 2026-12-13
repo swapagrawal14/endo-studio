@@ -9,7 +9,7 @@ export const step: StepDef = {
   goal: 'Control the bleeding and judge the remaining pulp',
   icon: 'bloodtype',
   weight: 20,
-  focus: { enamel: 'ghost', pulp: 'highlight', canals: 'ghost', gingiva: 'hidden', bone: 'hidden', dam: 'hidden', camera: 'cutaway', cutaway: true },
+  focus: { enamel: 'solid', pulp: 'hidden', canals: 'highlight', gingiva: 'hidden', bone: 'hidden', dam: 'hidden', camera: 'cutaway', cutaway: true },
   Panel,
   Scene: () => createElement(PulpScene, { phase: 'hemo' }),
   note: {

@@ -11,6 +11,7 @@ import { demoResult } from '../../../../core/scoring';
 import { PulpXray } from '../../PulpXray';
 import { usePulp, useCurrentCase } from '../../state';
 import { idealCase } from '../../ideal';
+import { useCutaway } from '../../ui';
 import { Choice } from '../../ui';
 import { gradeCase } from './grade';
 
@@ -26,6 +27,7 @@ export function loadCaseTooth(tooth: number) {
 }
 
 export function Panel({ onComplete }: StepPanelProps) {
+  useCutaway(false);
   const c = useCurrentCase();
   const a = usePulp((s) => s.case);
   const set = usePulp((s) => s.set);

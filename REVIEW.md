@@ -82,3 +82,38 @@ Values live in `src/data/shaping.ts` (`SHAPING.*`, `ROTARY_SET`) and `src/data/c
 - [ ] `shaping.ts` `taperSampleShortMm` = 5 mm and `effectiveTaperRange` .02-.10: MODELLED summary of the prepared taper written to the canal record (used by steps 07-09).
 - [ ] `shaping.ts` `FIRST_BINDING_SOURCE`: true first binding file per canal = low end of `teeth.ts` `mafRange` minus 3 sizes. MODELLED.
 - [ ] `06-shaping/grade.ts` weights per canal: WL control 20, sequence/pattern 20 (×0.4 if a size skipped), MAF 15, first binding gauged 5, recapitulation 10, irrigation between files 10, procedural errors 10, separation risk 10 (our grading choice).
+
+## Pulp therapy module (`src/modules/pulp-therapy`)
+
+Clinical values live in `src/data/pulpTherapy.ts` (`PT.*`), teeth in `src/data/pulpTeeth.ts`, cases in `src/data/pulpCases.ts`. Score tables are in `src/modules/pulp-therapy/procedures.ts`. MODELLED = our simplification, not a textbook figure. Procedure names follow the AAPD guideline wording.
+
+### To verify
+- [ ] `data/pulpTeeth.ts` `PRIMARY_FORM.enamelScale` = 0.45 (MODELLED: ~1 mm primary enamel) and `hornScale` = 1.3 (MODELLED: larger, higher pulp horns).
+- [ ] `data/pulpTeeth.ts` primary molar crown/root sizes (Wheeler primary table, please check against your edition); root, orifice, cusp and successor-bud positions are MODELLED placements.
+- [ ] `data/pulpTeeth.ts` `IMMATURE_FORM.rootFraction` = 0.7 and `apexDiameterMm` = 2.6 (MODELLED immature root with open apex for 11, 21, 36).
+- [ ] `PT.hemostasisMaxMinPrimary` = 5 min (McDonald: a few minutes of moist pellet pressure). Please confirm the figure your department teaches.
+- [ ] `PT.hemostasisMaxMinPermanent` = 10 min (AAE VPT 2021). Please confirm.
+- [ ] `PT.amputationToleranceMm` = ±0.5 mm of the orifice level counts as "at the orifices" (MODELLED grading band).
+- [ ] `PT.cvekDepthMm` = 1-3 mm below the exposure (AAPD partial pulpotomy wording; Cvek removed ~2 mm).
+- [ ] `PT.capLayerMm` = 1.5-3 mm calcium-silicate layer over a cap or pulpotomy (MODELLED band). `PT.caohLayerMm` = 1-2 mm (MODELLED).
+- [ ] `PT.ferricSulfateSeconds` = 15 s (graded band 10-20 s, MODELLED width). `PT.formocresolMinutes` = 5 min (graded band 4-6 min). `PT.ferricSulfateConc` = 15.5%.
+- [ ] `PT.pulpectomyWLShortMm` = 1-2 mm short of the radiographic apex (McDonald). `PT.pulpectomyFileMax` = #35 (our grading ceiling).
+- [ ] `PT.pulpectomyOverfillLimitMm` = 0: any paste past WL graded as overfill; extruded iodoform paste penalised less than ZOE (it resorbs). Our grading choice.
+- [ ] `PT.apexWLShortMm` = 0.5-1.5 mm short of the radiographic root end (MODELLED band around Cohen's ~1 mm).
+- [ ] `PT.caohDressingWeeks` = 1-2 weeks before the MTA plug (MODELLED band). `PT.mtaPlugMm` = 3-5 mm (Cohen).
+- [ ] `PT.recallMonths` = first review at 3-6 months (MODELLED band).
+- [ ] `steps/04-hemostasis/grade.ts` `POINTS_TO_DRY` = 3 paper points (MODELLED).
+- [ ] Case bleed times in `pulpCases.ts` (`bleedMin`): simulation values, 99 = never stops (pp-74-bleed).
+
+### Grading choices (scores out of 1 per option, then weighted)
+- [ ] Haemostatic agent: primary — saline/water pellet 1, NaOCl pellet 1, ferric sulfate 1, CHX 0.8, dry pressure 0.4; permanent — NaOCl 1, CHX 1, saline 0.9, ferric sulfate 0.3, dry pressure 0.4.
+- [ ] Instrument: primary pulpotomy — slow round bur or spoon 1, high-speed diamond with water 0.8; permanent — high-speed diamond with water 1, slow round 0.7, spoon 0.6; any bur without coolant 0.
+- [ ] Material, primary pulpotomy: MTA 1, Biodentine 1, ferric sulfate 0.85, 1:5 formocresol 0.75, Ca(OH)2 0.3, ZOE alone 0.15 (from the AAPD ranking; numbers are ours).
+- [ ] Material, DPC / Cvek / complete pulpotomy: MTA 1, Biodentine 1, Ca(OH)2 0.7-0.75, ferric sulfate 0.2 or 0, formocresol 0.
+- [ ] Material, IPT liner: Ca(OH)2, RMGI/GIC, MTA, Biodentine 1; no liner 0.8; ZOE 0.6 (please confirm what your department accepts).
+- [ ] Material, primary pulpectomy: ZOE 1, Ca(OH)2-iodoform 1, Ca(OH)2 alone 0.4, MTA/Biodentine 0.1, GP 0.
+- [ ] Material, apexification: MTA 1, Biodentine 0.85, long-term Ca(OH)2 0.5, ZOE/GP 0.
+- [ ] Base: ZOE required over ferric sulfate / formocresol; RMGI, GIC or ZOE over MTA / Ca(OH)2; Biodentine needs no separate base.
+- [ ] Restoration: primary molar SSC 1, composite/amalgam 0.6; young permanent molar after complete pulpotomy SSC 0.9; apexification with a post needed: post-core-crown 1.
+- [ ] Step weights: case 15, isolation 10, caries & pulp 20, haemostasis 20, material 20, restore & recall 15.
+- [ ] Haemostasis decision: proceeding on a bleeding pulp = 0; escalating a controllable bleed = 0.3; escalating before a fair trial of the limit = 0.7.

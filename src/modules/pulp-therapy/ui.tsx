@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useApp } from '../../core/store';
 import type { ReactNode } from 'react';
 
 /** Option grid: one choice from a list. */
@@ -28,4 +30,9 @@ export function Slider({ label, value, min, max, step, unit, onChange, testid }:
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)} aria-label={typeof label === 'string' ? label : undefined} data-testid={testid} />
     </div>
   );
+}
+
+/** Steps that teach inside the tooth open the cutaway; the others close it. */
+export function useCutaway(on: boolean) {
+  useEffect(() => { useApp.getState().setView({ cutaway: on }); }, [on]);
 }

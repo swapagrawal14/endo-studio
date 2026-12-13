@@ -9,7 +9,7 @@ export const step: StepDef = {
   goal: 'Choose and place the capping material, medicament or paste',
   icon: 'science',
   weight: 20,
-  focus: { enamel: 'ghost', pulp: 'highlight', canals: 'highlight', gingiva: 'hidden', bone: 'hidden', dam: 'hidden', camera: 'cutaway', cutaway: true },
+  focus: { enamel: 'solid', pulp: 'hidden', canals: 'highlight', gingiva: 'hidden', bone: 'hidden', dam: 'hidden', camera: 'cutaway', cutaway: true },
   Panel,
   Scene: () => createElement(PulpScene, { phase: 'material' }),
   note: {

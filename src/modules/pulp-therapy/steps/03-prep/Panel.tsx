@@ -11,7 +11,7 @@ import { INSTRUMENT_LABELS, IRRIGANT_LABELS } from '../../procedures';
 import { usePulp, useCurrentCase, type Instrument, type Irrigant, type Removal } from '../../state';
 import { idealPrep } from '../../ideal';
 import { carvePrep } from '../../carve';
-import { Check, Choice, Slider } from '../../ui';
+import { Check, Choice, Slider, useCutaway } from '../../ui';
 import { gradePrep } from './grade';
 
 const REMOVAL: Record<Removal, string> = {
@@ -24,6 +24,7 @@ const INSTR = Object.keys(INSTRUMENT_LABELS) as Instrument[];
 const IRR = Object.keys(IRRIGANT_LABELS) as Irrigant[];
 
 export function Panel({ onComplete }: StepPanelProps) {
+  useCutaway(true);
   const c = useCurrentCase();
   const proc = c.answer;
   const a = usePulp((s) => s.prep);

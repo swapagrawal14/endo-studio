@@ -9,6 +9,7 @@ import { PulpXray } from '../../PulpXray';
 import { BASE_CHOICES, MATERIAL_CHOICES, baseRule, contactBand, family, layerBand } from '../../procedures';
 import { usePulp, useProc, type MatAnswers } from '../../state';
 import { idealMat } from '../../ideal';
+import { useCutaway } from '../../ui';
 import { Choice, Slider } from '../../ui';
 import { gradeMaterial } from './grade';
 
@@ -16,6 +17,7 @@ type M = MaterialId | 'none';
 const LABELS = Object.fromEntries([...MATERIAL_CHOICES, ...BASE_CHOICES].map((m) => [m, m === 'none' ? 'None' : MATERIALS[m].label])) as Record<M, string>;
 
 export function Panel({ onComplete }: StepPanelProps) {
+  useCutaway(true);
   const proc = useProc();
   const a = usePulp((s) => s.mat);
   const done = usePulp((s) => s.done.material);

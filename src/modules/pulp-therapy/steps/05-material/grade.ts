@@ -33,7 +33,7 @@ export function gradeMaterial(proc: ProcKind, a: MatAnswers): StepResult {
   const m = a.material;
   if (!m) return { score: 0, feedback: [fb('error', 'Choose a material.')] };
   const mv = MATERIAL_SCORE[proc][m] ?? 0;
-  f.push(mv === 1 ? fb('good', `${label(m)}: first-choice material for ${PROC_LABELS[proc].toLowerCase()}.`, proc === 'apexification' ? 'COHEN' : 'AAPD') : materialNote(proc, m));
+  f.push(mv === 1 ? fb('good', `${label(m)}: first choice for: ${PROC_LABELS[proc]}.`, proc === 'apexification' ? 'COHEN' : 'AAPD') : materialNote(proc, m));
   const parts = [{ w: 55, v: mv }];
   const fam = family(proc);
 
