@@ -53,6 +53,14 @@ Values live in `src/data/obturation.ts` (`OBTURATION.*`) unless another file is 
 - [ ] `data/clinical.ts` `CLINICAL.posteriorCuspalCoverage` and `data/obturation.ts` `OBTURATION.crownSurvival` (Cohen 12e, Aquilino & Caplan 2002): posterior teeth advised crown or onlay.
 - [ ] `data/obturation.ts` `OBTURATION.cuspalCoverageAnteriorNotRoutine` (Cohen 12e): anterior with conservative access restored with composite, crown not routine. Our scenarios assume intact marginal ridges.
 - [ ] `data/clinical.ts` `CLINICAL.postOnlyIfNeeded` (Cohen 12e): a post graded as unnecessary in our scenarios (enough coronal structure assumed).
+- [ ] `data/obturation.ts` `OBTURATION.gpCutBelowOrificeMm` = [1, 2] (Grossman 14e): GP seared at the orifices or 1-2 mm below; anteriors below the CEJ. Please confirm. At the orifice (0 mm) is accepted for the GP mark.
+- [ ] `data/obturation.ts` `OBTURATION.gpCutTooDeepMm` = 4: MODELLED; GP removal score falls from 2 mm to 0 at 4.5 mm below the orifice.
+- [ ] `data/obturation.ts` `OBTURATION.barrierFloorLayerMm` = 1: MODELLED; barrier thickness = GP cut depth + 1 mm over the floor, graded against `CLINICAL.orificeBarrierMm` 2-3 mm (falls to 0 at 1.5 mm outside).
+- [ ] `data/obturation.ts` `OBTURATION.tempSealMaxGradedMm` = 6: MODELLED upper end of the temporary band; temporary-only seal capped at 60% of the seal marks (coronal leakage).
+- [ ] `data/obturation.ts` `OBTURATION.amalgamNotAnterior` (Sturdevant 7e): amalgam in an anterior access graded 30% of the seal marks.
+- [ ] `modules/rct/steps/10-restoration/grade.ts` anterior GP check: the highest canal orifice z minus the cut depth must be below the CEJ (z = 0); otherwise the GP mark is halved. MODELLED (straight canal at the orifice, CEJ taken as the tooth-frame origin).
+- [ ] `modules/rct/steps/10-restoration/grade.ts` weights: GP removal 20, chamber cleaned 10, barrier 20, seal/core 20, final restoration plan 20, final film 10. Coverage: posterior crown/onlay 100%, post-core-crown 60%, none 10%; anterior direct composite 100%, crown 70%, onlay 50%, post-core-crown 40%. A ZOE-sealed chamber left uncleaned under a bonded core or flowable barrier halves the seal mark. Our grading choices.
+- [ ] `render/xray.ts` radiograph: barriers drawn at 62% opacity (GIC/RMGIC), 80% (MTA), 50% (flowable); a definitive core drawn down to the chamber floor. MODELLED visual densities.
 
 ## Step 06: cleaning and shaping
 

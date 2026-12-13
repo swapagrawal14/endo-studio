@@ -149,6 +149,26 @@ export const OBTURATION = {
     v: true, src: 'COHEN', loc: 'Restoration of the endodontically treated tooth',
     note: 'An anterior tooth with intact marginal ridges and only a conservative access is restored with bonded composite; a crown is not needed routinely.',
   } as Cited<boolean>,
+  gpCutBelowOrificeMm: {
+    v: [1, 2] as [number, number], src: 'GROSSMAN', loc: 'Obturation: final steps',
+    note: 'Sear the gutta-percha at the orifices, or 1-2 mm below them, and condense it vertically; in anterior teeth take it below the CEJ so it cannot show through the crown. Please confirm your department\u2019s figure.',
+  } as Cited<[number, number]>,
+  gpCutTooDeepMm: {
+    v: 4, src: 'COHEN', loc: 'Intra-orifice barriers',
+    note: 'MODELLED: removing more than ~4 mm of gutta-percha for a barrier is unnecessary when no post is planned and thins the coronal root filling.',
+  } as Cited<number>,
+  barrierFloorLayerMm: {
+    v: 1, src: 'COHEN', loc: 'Intra-orifice barriers',
+    note: 'MODELLED: the barrier material is also run ~1 mm over the chamber floor, so its total thickness = depth below the orifice + 1 mm.',
+  } as Cited<number>,
+  tempSealMaxGradedMm: {
+    v: 6, src: 'GROSSMAN', loc: 'Temporary restorations',
+    note: 'MODELLED upper end of the graded temporary thickness band (3.5-6 mm), leaving room for a cotton pellet.',
+  } as Cited<number>,
+  amalgamNotAnterior: {
+    v: true, src: 'STURDEVANT', loc: 'Amalgam: indications',
+    note: 'Amalgam is not used to restore the lingual access of anterior teeth (aesthetics, discolouration); bonded composite is used.',
+  } as Cited<boolean>,
   crownSurvival: {
     v: true, src: 'COHEN', loc: 'Restoration of the endodontically treated tooth',
     note: 'Posterior root-filled teeth without cuspal coverage fail (fracture) far more often; crowned molars and premolars survive markedly longer (Aquilino & Caplan 2002).',
@@ -170,6 +190,19 @@ export const SEALER_APPLICATION = [
   { id: 'cone', label: 'Coat the master cone', note: 'Butter the apical third of the cone and pump it gently to WL.' },
   { id: 'lentulo', label: 'Lentulo spiral', note: 'Slow speed, short of WL, then withdraw while running.' },
   { id: 'file', label: 'Last file, anticlockwise', note: 'Carry sealer on the MAF and spin it anticlockwise.' },
+] as const;
+
+export const CORES = [
+  { id: 'temporaryOnly', label: 'Temporary only', note: 'Cotton pellet + at least 3.5 mm of Cavit / IRM until the definitive restoration.' },
+  { id: 'composite', label: 'Bonded composite core', note: 'Seals and bonds; needs a clean, eugenol-free chamber.' },
+  { id: 'amalgamCore', label: 'Amalgam core', note: 'Packed into the chamber (and orifices) for a posterior core.' },
+] as const;
+
+export const COVERAGE = [
+  { id: 'crown', label: 'Full crown' },
+  { id: 'onlay', label: 'Onlay (cuspal coverage)' },
+  { id: 'none', label: 'Direct restoration only' },
+  { id: 'postCoreCrown', label: 'Post, core and crown' },
 ] as const;
 
 export const BARRIERS = [

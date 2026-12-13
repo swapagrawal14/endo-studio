@@ -56,3 +56,4 @@
 @media (min-width: 900px) {
   .ob-readout b { font-size: 15px; }
 }
+.ob-report { display: flex; flex-direction: column; gap: 6px; }
