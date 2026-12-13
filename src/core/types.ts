@@ -238,7 +238,24 @@ export interface CanalsSlice {
 export interface ShapingSlice {
   technique?: 'stepBack' | 'crownDown' | 'rotary';
   /** files in the order used */
-  sequence: { fileId: string; size: number; taper: number; toLength: number; recap: boolean; irrigated: boolean }[];
+  sequence: ShapingFileUse[];
+  /** first binding file (ISO size) the learner gauged, per canal */
+  iaf?: Record<string, number>;
+}
+
+/** One instrument insertion during shaping. The optional fields were added for per-canal grading. */
+export interface ShapingFileUse {
+  fileId: string;
+  size: number;
+  taper: number;
+  toLength: number;
+  recap: boolean;
+  irrigated: boolean;
+  canalId?: string;
+  kind?: 'K' | 'H' | 'rotary';
+  motion?: 'watchWinding' | 'balancedForce' | 'filing' | 'reaming' | 'rotary';
+  force?: boolean;
+  precurved?: boolean;
 }
 
 export interface IrrigationEvent {
@@ -250,6 +267,8 @@ export interface IrrigationEvent {
   activation: 'none' | 'manualDynamic' | 'sonic' | 'ultrasonic';
   bound: boolean;
   minutes?: number;
+  /** syringe pressure (added for hypochlorite-accident grading) */
+  pressure?: 'gentle' | 'forceful';
 }
 
 export interface IrrigationSlice {
