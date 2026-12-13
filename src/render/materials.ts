@@ -69,7 +69,7 @@ export function makeMaterials() {
   const canalGlow = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color('#ff2a36'),
     roughness: 0.25,
-    clearcoat: 1,
+    // no clearcoat on the canal tubes: on thin tubes the clearcoat lobe washed them out to grey chrome
     emissive: new THREE.Color('#ff1e2d'),
     emissiveIntensity: 1.6,
   });
@@ -78,7 +78,6 @@ export function makeMaterials() {
     roughness: 0.35,
     emissive: new THREE.Color('#ff9a3c'),
     emissiveIntensity: 0.55,
-    clearcoat: 1,
   });
   const gp = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#ff7f5c'), roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.3, emissive: new THREE.Color('#ff5a2a'), emissiveIntensity: 0.35 });
   const gingiva = new THREE.MeshPhysicalMaterial({

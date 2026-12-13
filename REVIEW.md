@@ -46,3 +46,24 @@ Values live in `src/data/obturation.ts` (`OBTURATION.*`) unless another file is 
 - [ ] `data/clinical.ts` `CLINICAL.posteriorCuspalCoverage` and `data/obturation.ts` `OBTURATION.crownSurvival` (Cohen 12e, Aquilino & Caplan 2002): posterior teeth advised crown or onlay.
 - [ ] `data/obturation.ts` `OBTURATION.cuspalCoverageAnteriorNotRoutine` (Cohen 12e): anterior with conservative access restored with composite, crown not routine. Our scenarios assume intact marginal ridges.
 - [ ] `data/clinical.ts` `CLINICAL.postOnlyIfNeeded` (Cohen 12e): a post graded as unnecessary in our scenarios (enough coronal structure assumed).
+
+## Step 06: cleaning and shaping
+
+Values live in `src/data/shaping.ts` (`SHAPING.*`, `ROTARY_SET`) and `src/data/clinical.ts`. Lines marked MODELLED are our simplification, not a textbook figure.
+
+### To verify
+- [ ] `clinical.ts` `mafAboveFirstBinding` = 3 sizes (Grossman 14e): MAF = first binding file + 3.
+- [ ] `clinical.ts` `stepBackIncrementMm` = 1.0, `shaping.ts` `stepBackIncrementCurvedMm` = 0.5 (Grossman 14e); `stepBackFiles` = 3 (3-4 taught).
+- [ ] `clinical.ts` `glidePathMinSize` = #15 before rotary NiTi (Cohen 12e).
+- [ ] `shaping.ts` `crownDownStartSize` = #35 (Grossman 14e, crown-down pressureless). Departments vary.
+- [ ] `shaping.ts` `ROTARY_SET`: generic progressive-taper set (SX, S1 17/.02, S2 20/.04, F1 20/.07, F2 25/.08, F3 30/.09). Tip sizes and apical tapers approximate; brand-neutral on purpose (Cohen 12e rotary NiTi).
+- [ ] `shaping.ts` `moderateCurveDeg` = 10°, `severeCurveDeg` = 25° (Schneider 1971); `clinical.ts` `steelCurveLimitDeg` = 20° is MODELLED (where stiff steel starts to ledge/zip).
+- [ ] `shaping.ts` `steelStiffFromSize` = #25: MODELLED; steel #25+ unprecurved or rotated in a curve straightens it.
+- [ ] `shaping.ts` `transportationSignificantMm` = 0.3 mm (Wu et al. 2000, cited in Cohen 12e). Zip is flagged above this.
+- [ ] `shaping.ts` `transportPerStepMm` = 0.06 mm per ISO step above #20 at 20°, scaled by angle; precurving and balanced force each ×0.4; SX taken deep in a curve +0.2 mm; past the foramen in a curve +0.2 mm; cap 1.5 mm. All MODELLED.
+- [ ] Ledge rule MODELLED: curved canal (≥10°) and either a skipped ISO size or a forced steel file ≥#25.
+- [ ] Separation risk MODELLED (separated at risk ≥ 1): rotated H-file 0.6 (+0.4 if forced); each forced file 0.25 (+0.15 in a curve ≥20°, total cap 0.6); reaming in a curve 0.15; rotary without glide path 0.5; skipped rotary file 0.35; severe curve 0.1. Any separation caps the step score at 50.
+- [ ] `shaping.ts` `atWLToleranceMm` = 0.25 mm and `clinical.ts` `wlTolerance` = 0.5 mm over WL: our grading bands.
+- [ ] `shaping.ts` `taperSampleShortMm` = 5 mm and `effectiveTaperRange` .02-.10: MODELLED summary of the prepared taper written to the canal record (used by steps 07-09).
+- [ ] `shaping.ts` `FIRST_BINDING_SOURCE`: true first binding file per canal = low end of `teeth.ts` `mafRange` minus 3 sizes. MODELLED.
+- [ ] `06-shaping/grade.ts` weights per canal: WL control 20, sequence/pattern 20 (×0.4 if a size skipped), MAF 15, first binding gauged 5, recapitulation 10, irrigation between files 10, procedural errors 10, separation risk 10 (our grading choice).

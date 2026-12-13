@@ -16,8 +16,19 @@ import { useShapingUi } from './ui';
 /** cleaned, enlarged canal: the envelope of every instrument used so far (exact sizes) */
 const EMPTY: never[] = [];
 
+/** the shaped-canal material, offset so the prepared envelope always draws over the canal layer underneath */
+let shapedMat: THREE.MeshPhysicalMaterial | null = null;
+function preparedMaterial() {
+  if (!shapedMat) {
+    shapedMat = materials().canalShaped.clone();
+    shapedMat.polygonOffset = true;
+    shapedMat.polygonOffsetFactor = -2;
+    shapedMat.polygonOffsetUnits = -2;
+  }
+  return shapedMat;
+}
+
 function PreparedCanal({ c, files }: { c: CanalModel; files: { size: number; taper: number; toLength: number }[] }) {
-  const M = materials();
   const geo = useMemo(() => {
     if (!files.length) return null;
     const deepest = Math.max(...files.map((f) => f.toLength));
@@ -25,12 +36,12 @@ function PreparedCanal({ c, files }: { c: CanalModel; files: { size: number; tap
     const fl = files.map((f) => ({ ...f, recap: false, irrigated: false, fileId: '' }));
     return tubeGeometry(c.tube, (t) => {
       const L = c.refToOrifice + t * c.tube.len;
-      return Math.max(c.tube.radiusAt(t) * 1.04, preparedDiameterAt(fl, L) / 2 + 0.012);
+      return Math.max(c.tube.radiusAt(t) * 1.04, preparedDiameterAt(fl, L) / 2 + 0.03);
     }, 0, tEnd, 96, 18);
   }, [c, files]);
   useEffect(() => () => geo?.dispose(), [geo]);
   if (!geo) return null;
-  return <mesh geometry={geo} material={M.canalShaped} renderOrder={5} />;
+  return <mesh geometry={geo} material={preparedMaterial()} renderOrder={5} />;
 }
 
 /** cyan ring at working length so the target is always visible */
