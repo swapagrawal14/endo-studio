@@ -18,6 +18,8 @@ export interface XrayOverlay {
   /** intra-orifice barriers, drawn inside the canal between two lengths from the reference point */
   barriers?: { canalId: string; fromMm: number; toMm: number; material: 'gic' | 'rmgic' | 'flowable' | 'mta' }[];
   restoration?: 'composite' | 'amalgam' | 'temporary' | 'crown' | null;
+  /** a definitive core: the access restoration fills the pulp chamber down to its floor */
+  coreToFloor?: boolean;
   progress?: Record<string, CanalProgress>;
   /** extra radiopaque/radiolucent drawing (successor bud, MTA, pastes); P maps tooth-local mm to canvas px */
   draw?: (g: CanvasRenderingContext2D, P: (p: V3) => [number, number], ppm: number, up: number) => void;
@@ -213,7 +215,8 @@ export function renderRadiograph(canvas: HTMLCanvasElement, s: Session, cs: Xray
   const crownBlock = (kind: string) => {
     const col = kind === 'amalgam' || kind === 'crown' ? 'rgba(255,255,255,0.97)' : kind === 'composite' ? 'rgba(235,240,245,0.55)' : 'rgba(225,232,238,0.7)';
     const top = spec.isAnterior ? L * 0.7 : L - 0.6;
-    const bot = spec.isAnterior ? L * 0.35 : kind === 'crown' ? 0.4 : ch.roofZ + (kind === 'amalgam' && !ov.restoration ? 1.6 : 0.2);
+    let bot = spec.isAnterior ? L * 0.35 : kind === 'crown' ? 0.4 : ch.roofZ + (kind === 'amalgam' && !ov.restoration ? 1.6 : 0.2);
+    if (ov.coreToFloor && ov.restoration === kind && kind !== 'temporary' && kind !== 'crown') bot = spec.isAnterior ? Math.min(bot, 0) : ch.floorZ;
     const half = kind === 'crown' ? c.mdCrown / 2 + 0.3 : spec.isAnterior ? 1.0 : Math.min(ch.halfMD + 0.4, c.mdCrown * 0.32);
     const [x0, y0] = P([-half, 0, top]);
     const [x1, y1] = P([half, 0, bot]);
