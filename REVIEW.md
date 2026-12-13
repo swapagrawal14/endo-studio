@@ -36,6 +36,13 @@ Values live in `src/data/obturation.ts` (`OBTURATION.*`) unless another file is 
 - [ ] `data/obturation.ts` `OBTURATION.fillIdealShortOfApexMm` = [0.5, 1] (Grossman 14e): ideal end of the fill. Graded: 0.5-1 mm short full marks, flush (0-0.5) 90%, 1-2 mm short 75% (inside `clinical.ts` `acceptableObturationShortMm` 0-2), more than 2 mm short underfill, past the apex overextension.
 - [ ] `data/obturation.ts` `OBTURATION.minTaperForWarm` = .04 (Cohen 12e shaping objectives): taper criterion on the post-obturation film.
 - [ ] `modules/rct/steps/09-obturation/model.ts` void rules: MODELLED (missing accessory cones, a too-shallow first spreader, a wet non-bioceramic canal, skipped vertical condensation, uncompacted or long backfill increments each add a void).
+- [ ] `modules/rct/steps/09-obturation/model.ts` warm vertical: a down-pack deeper than `downpackTooDeepMm` moves the fill apically by 0.4 mm per mm of extra depth, and a moderate amount of sealer with a down-pack deeper than 4 mm gives a sealer puff. MODELLED.
+- [ ] `modules/rct/steps/09-obturation/model.ts` lateral: a first spreader less than 0.5 mm short of WL pushes the master cone 0.5 mm apically. MODELLED.
+- [ ] `modules/rct/steps/09-obturation/grade.ts` weights per canal: fill length 35, density/voids 25, technique 20, post-op film taken and read 10, sealer choices 10 (our grading choice). Fill length: 0.5-1 mm short 100%, flush 90%, 1-2 mm short 75%, underfill 50% falling to 0 at 4 mm short, past the apex 30% (up to 1 mm) then 0.
+- [ ] `modules/rct/steps/09-obturation/grade.ts` caps: a canal filled past the apex scores at most 60 (`OVER_CAP`), one more than 2 mm short at most 65 (`UNDER_CAP`). Our grading choice.
+- [ ] `modules/rct/steps/09-obturation/grade.ts` sealer score: no placement -0.3, no amount -0.2, generous amount -0.4, bioceramic with warm vertical -0.3 (our grading choice).
+- [ ] `modules/rct/steps/09-obturation/grade.ts` technique score bands: spreader depth falls to 0 at 1.5 mm outside 1-2 mm; down-pack depth falls to 0 at 2 mm outside 4-5 mm (our grading choice).
+- [ ] `modules/rct/steps/09-obturation/Panel.tsx` "Show me" uses epoxy sealer, cone coating, thin coat, lateral condensation with the first spreader 1.5 mm short of WL.
 
 ### 10 Access seal and restoration
 - [ ] `data/obturation.ts` `OBTURATION.cleanChamber` (Grossman 14e): remove GP and sealer from the chamber (below the CEJ in anteriors), alcohol wipe.
