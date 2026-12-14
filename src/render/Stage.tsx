@@ -60,14 +60,43 @@ function CameraRig({ focus }: { focus: SceneFocus }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   useEffect(() => {
     (window as any).__endoCamera = ref.current;
-    // keep the subject centred in the free space between the step rail and the panel (desktop)
     const desktop = size.width >= 900;
-    const panel = size.width >= 1180 ? 434 : 374;
-    const shift = desktop ? (panel - 224) / 2 : 0;
-    const lift = desktop ? 0 : size.height * 0.2;
-    if (shift || lift) camera.setViewOffset(size.width, size.height, shift, lift, size.width, size.height);
-    else camera.clearViewOffset();
-    camera.updateProjectionMatrix();
+    if (desktop) {
+      // keep the subject centred in the free space between the step rail and the panel (desktop)
+      const panel = size.width >= 1180 ? 434 : 374;
+      camera.setViewOffset(size.width, size.height, (panel - 224) / 2, 0, size.width, size.height);
+      camera.updateProjectionMatrix();
+      return;
+    }
+    // mobile: fit the subject into the free band between the overlays at the top
+    // (top bar, step rail, hud) and the top of the bottom sheet, re-measured as the sheet moves
+    let last = '';
+    const fit = () => {
+      const W = size.width, H = size.height;
+      let top = 0;
+      for (const sel of ['.topbar', '.rail', '.hud']) {
+        const el = document.querySelector(sel);
+        if (!el) continue;
+        const b = el.getBoundingClientRect();
+        if (b.height > 0 && b.top < H * 0.5) top = Math.max(top, b.bottom);
+      }
+      const sheet = document.querySelector('.panel');
+      const sb = sheet?.getBoundingClientRect();
+      const bottom = sb && sb.height > 0 ? Math.min(H, sb.top) : H;
+      const free = Math.max(H * 0.22, bottom - top - 12);
+      const yc = top + 6 + free / 2;
+      // s > 1 renders a larger slice of the virtual frame (zooms out) so the subject fits the band;
+      // capped so a tall sheet does not shrink the tooth to a speck
+      const sc = Math.min(1.9, Math.max(1, (0.78 * H) / free));
+      const key = `${W}x${H}:${Math.round(yc)}:${sc.toFixed(3)}`;
+      if (key === last) return;
+      last = key;
+      camera.setViewOffset(W, H, W / 2 - (sc * W) / 2, H / 2 - sc * yc, sc * W, sc * H);
+      camera.updateProjectionMatrix();
+    };
+    fit();
+    const id = window.setInterval(fit, 200);
+    return () => window.clearInterval(id);
   }, [size.width, size.height, camera]);
   return <CameraControls ref={ref} makeDefault minDistance={14} maxDistance={140} smoothTime={0.45} dollySpeed={0.6} />;
 }
