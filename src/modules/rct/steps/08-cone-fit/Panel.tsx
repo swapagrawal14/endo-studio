@@ -189,7 +189,7 @@ export function Panel({ onComplete }: StepPanelProps) {
         <h4><span className="n">3</span><span className="grow">Cone-fit IOPA</span></h4>
         {live.xrayTaken ? (
           <>
-            <Radiograph overlay={{ cones, progress: proc.canals.canals }} caption="Cone-fit radiograph" compact />
+            <Radiograph overlay={{ cones, progress: proc.canals.canals, cariesRemoved: true }} caption="Cone-fit radiograph" compact />
             <div className="ob-q">Read the {cur.label} cone on the film:</div>
             <div className="ob-seg" role="radiogroup" aria-label="Cone position">
               {(Object.keys(STATUS_LABEL) as ConeStatus[]).map((k) => (

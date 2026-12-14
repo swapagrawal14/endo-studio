@@ -48,7 +48,7 @@ export function Panel({ onComplete }: StepPanelProps) {
     if (r < 0) haptic([50, 30, 50]); else if (r <= 0.5) haptic(20); else haptic(4);
   };
   const exposures = cs.wlExposures ?? 0;
-  const overlay = { files: list.map((c) => { const q = cs.canals[c.spec.id]; return { canalId: c.spec.id, lengthMm: q?.wlDepth ?? q?.wl ?? c.canalLen - 3, size: q?.wlFile ?? 15 }; }) };
+  const overlay = { files: list.map((c) => { const q = cs.canals[c.spec.id]; return { canalId: c.spec.id, lengthMm: q?.wlDepth ?? q?.wl ?? c.canalLen - 3, size: q?.wlFile ?? 15 }; }), cariesRemoved: true };
 
   demoRegistry.wl = () => {
     const st = useApp.getState().proc.canals;

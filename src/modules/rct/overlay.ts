@@ -17,5 +17,5 @@ export function obturationOverlay(proc: ProcedureState, withRestoration = false)
   const r = proc.restoration.choice;
   const restoration = !withRestoration || !r ? null : r === 'temporaryOnly' ? 'temporary' : r === 'amalgamCore' ? 'amalgam' : 'composite';
   const coreToFloor = withRestoration && proc.restoration.seal === 'definitive';
-  return { fills, barriers, restoration, coreToFloor, progress: proc.canals.canals };
+  return { fills, barriers, restoration, coreToFloor, progress: proc.canals.canals, cariesRemoved: true };
 }

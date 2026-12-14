@@ -23,6 +23,8 @@ export interface XrayOverlay {
   progress?: Record<string, CanalProgress>;
   /** extra radiopaque/radiolucent drawing (successor bud, MTA, pastes); P maps tooth-local mm to canvas px */
   draw?: (g: CanvasRenderingContext2D, P: (p: V3) => [number, number], ppm: number, up: number) => void;
+  /** intra- and post-operative films: the caries was excavated at access, so the pre-op lesion is not drawn */
+  cariesRemoved?: boolean;
 }
 
 export interface XrayCase {
@@ -213,7 +215,7 @@ export function renderRadiograph(canvas: HTMLCanvasElement, s: Session, cs: Xray
       }
     }
     let tooth = Math.max(0, T[q]);
-    if (cs.deepCaries && !spec.isAnterior) {
+    if (cs.deepCaries && !ov.cariesRemoved && !spec.isAnterior) {
       const k = smoothstep(1.7, 0.6, Math.hypot((x - c.mdCrown * 0.28) * 0.8, z - (c.length - 1.8) + (z < c.length - 2 ? (c.length - 2 - z) * 0.45 : 0)));
       tooth *= 1 - 0.65 * k;
     }

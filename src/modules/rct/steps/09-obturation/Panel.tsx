@@ -278,7 +278,7 @@ export function Panel({ onComplete }: StepPanelProps) {
           <Tip src={O.denseFillNoVoids.src} loc={O.denseFillNoVoids.loc}>{O.denseFillNoVoids.note} {O.fillIdealShortOfApexMm.note}</Tip></h4>
         {live.xrayTaken ? (
           <>
-            <Radiograph overlay={{ fills, progress: proc.canals.canals }} caption="Post-obturation radiograph" compact />
+            <Radiograph overlay={{ fills, progress: proc.canals.canals, cariesRemoved: true }} caption="Post-obturation radiograph" compact />
             <div className="ob-q">Where does the {cur.label} fill end?</div>
             <div className="ob-seg" role="radiogroup" aria-label="Fill length">
               {(Object.keys(EXTENSION_LABEL) as ExtensionClass[]).map((k) => (
