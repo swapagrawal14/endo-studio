@@ -1,0 +1,5 @@
+/* Mobile (< 900 px) refinements, layered after app.css. */
+@media (max-width: 899px) {
+  /* app.css hides `.chip span` to drop the chip text; keep the icon glyph visible */
+  .chip span.ms { display: inline-block !important; }
+}
