@@ -84,10 +84,12 @@ function CameraRig({ focus }: { focus: SceneFocus }) {
       const sb = sheet?.getBoundingClientRect();
       const bottom = sb && sb.height > 0 ? Math.min(H, sb.top) : H;
       const free = Math.max(H * 0.22, bottom - top - 12);
-      const yc = top + 6 + free / 2;
+      // an instrument standing out of the crown (irrigation syringe, files) needs head-room above the tooth
+      const tall = focus.instrument === 'syringe' ? 0.12 : 0;
+      const yc = top + 6 + free / 2 + tall * free;
       // s > 1 renders a larger slice of the virtual frame (zooms out) so the subject fits the band;
-      // capped so a tall sheet does not shrink the tooth to a speck
-      const sc = Math.min(1.9, Math.max(1, (0.78 * H) / free));
+      // the presets already leave a margin, so only partly, and capped so a tall sheet does not shrink the tooth to a speck
+      const sc = Math.min(1.5, Math.max(1, (0.5 * H) / free)) * (1 + tall);
       const key = `${W}x${H}:${Math.round(yc)}:${sc.toFixed(3)}`;
       if (key === last) return;
       last = key;
@@ -97,7 +99,7 @@ function CameraRig({ focus }: { focus: SceneFocus }) {
     fit();
     const id = window.setInterval(fit, 200);
     return () => window.clearInterval(id);
-  }, [size.width, size.height, camera]);
+  }, [size.width, size.height, camera, focus.instrument]);
   return <CameraControls ref={ref} makeDefault minDistance={14} maxDistance={140} smoothTime={0.45} dollySpeed={0.6} />;
 }
 

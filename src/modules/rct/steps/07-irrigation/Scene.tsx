@@ -68,9 +68,11 @@ function Needle({ c, tipLen, bound, gauge, colour }: { c: CanalModel; tipLen: nu
       {NEEDLES[gauge].closedTip && <mesh position={vent} renderOrder={8}><sphereGeometry args={[od * 0.32, 10, 8]} /><meshStandardMaterial color="#14181f" /></mesh>}
       <group position={top} quaternion={q}>
         <mesh position={[0, 0, 2.5]} rotation-x={Math.PI / 2}><cylinderGeometry args={[1.5, 2.2, 5, 20]} /><meshPhysicalMaterial color="#3d8bff" roughness={0.3} clearcoat={1} /></mesh>
-        <mesh position={[0, 0, 12]} rotation-x={Math.PI / 2}><cylinderGeometry args={[4.4, 4.4, 14, 32, 1, true]} /><meshPhysicalMaterial color="#ffffff" transparent opacity={0.25} roughness={0.05} side={THREE.DoubleSide} depthWrite={false} /></mesh>
-        <mesh position={[0, 0, 10]} rotation-x={Math.PI / 2}><cylinderGeometry args={[4.1, 4.1, 10, 28]} /><meshPhysicalMaterial color={colour} transparent opacity={0.6} roughness={0.1} /></mesh>
-        <mesh position={[0, 0, 19.5]} rotation-x={Math.PI / 2}><cylinderGeometry args={[4.2, 4.2, 1.5, 28]} /><meshStandardMaterial color="#e8eef5" /></mesh>
+        {/* barrel cut short and faded out (selective realism): the syringe body is not the subject and a full
+            barrel ran off the top of the frame, behind the top bar on phones */}
+        <mesh position={[0, 0, 6.5]} rotation-x={Math.PI / 2}><cylinderGeometry args={[4.4, 4.4, 3, 32, 1, true]} /><meshPhysicalMaterial color="#ffffff" transparent opacity={0.18} roughness={0.05} side={THREE.DoubleSide} depthWrite={false} /></mesh>
+        <mesh position={[0, 0, 6.25]} rotation-x={Math.PI / 2}><cylinderGeometry args={[4.1, 4.1, 2.5, 28]} /><meshPhysicalMaterial color={colour} transparent opacity={0.45} roughness={0.1} depthWrite={false} /></mesh>
+        <mesh position={[0, 0, 8.75]} rotation-x={Math.PI / 2}><cylinderGeometry args={[4.4, 4.4, 1.5, 32, 1, true]} /><meshPhysicalMaterial color="#ffffff" transparent opacity={0.07} roughness={0.05} side={THREE.DoubleSide} depthWrite={false} /></mesh>
       </group>
     </group>
   );
