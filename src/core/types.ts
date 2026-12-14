@@ -411,4 +411,6 @@ export interface ProcedureModule {
   roadmap?: string[];
   /** optional post-op radiograph for the report card (defaults to the RCT obturation film) */
   ReportXray?: ComponentType;
+  /** optional tooth/case line under the module title in the top bar (defaults to tooth name and canal variant) */
+  TopBarLabel?: ComponentType;
 }
