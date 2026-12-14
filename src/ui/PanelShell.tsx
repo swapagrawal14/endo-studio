@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../core/store';
 import type { StepDef, StepResult } from '../core/types';
 import { Icon } from './Icon';
@@ -17,6 +17,11 @@ export function PanelShell({ step, index, total }: { step: StepDef; index: numbe
   const [result, setResult] = useState<StepResult | null>(null);
   const [sheet, setSheet] = useState<'half' | 'full' | 'min'>('half');
   useEffect(() => setResult(null), [step.id]);
+  // mobile sheet: drag the grip up or down, tap it to cycle, or use the explicit expand / collapse buttons
+  const bigger = () => setSheet(sheet === 'min' ? 'half' : 'full');
+  const smaller = () => setSheet(sheet === 'full' ? 'half' : 'min');
+  const drag = useRef<{ y: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
   const onComplete = (r: StepResult) => {
     complete(step.id, r);
     setResult(r);
@@ -26,9 +31,27 @@ export function PanelShell({ step, index, total }: { step: StepDef; index: numbe
   const last = index === total - 1;
   return (
     <aside className={`panel sheet-${sheet}`} data-step={step.id}>
-      <button className="sheet-grip" aria-label="Resize panel" onClick={() => setSheet(sheet === 'half' ? 'full' : sheet === 'full' ? 'min' : 'half')}>
-        <span />
-      </button>
+      <div
+        className="sheet-grip"
+        onPointerDown={(e) => { drag.current = { y: e.clientY, moved: false }; dragged.current = false; }}
+        onPointerMove={(e) => { if (drag.current && Math.abs(e.clientY - drag.current.y) > 12) drag.current.moved = true; }}
+        onPointerUp={(e) => {
+          const d = drag.current; drag.current = null;
+          if (!d || !d.moved) return;
+          dragged.current = true;
+          const dy = e.clientY - d.y;
+          if (dy < -24) bigger(); else if (dy > 24) smaller();
+        }}
+        onPointerCancel={() => { drag.current = null; }}
+      >
+        <button className="sheet-handle" aria-label="Resize panel" onClick={() => { if (dragged.current) { dragged.current = false; return; } setSheet(sheet === 'half' ? 'full' : sheet === 'full' ? 'min' : 'half'); }}>
+          <span />
+        </button>
+        <div className="sheet-btns">
+          <button className="sheet-btn" onClick={smaller} disabled={sheet === 'min'} aria-label="Collapse panel"><Icon name="expand_more" /></button>
+          <button className="sheet-btn" onClick={bigger} disabled={sheet === 'full'} aria-label="Expand panel"><Icon name="expand_less" /></button>
+        </div>
+      </div>
       <div className="panel-head">
         <div className="ph-step">Step {index + 1} of {total}</div>
         <h2>{step.title}</h2>

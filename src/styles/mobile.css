@@ -3,3 +3,42 @@
   /* app.css hides `.chip span` to drop the chip text; keep the icon glyph visible */
   .chip span.ms { display: inline-block !important; }
 }
+
+@media (max-width: 899px) {
+  /* bottom sheet: a grip you can drag or tap, plus explicit collapse / expand buttons */
+  .sheet-grip { display: flex !important; align-items: center; justify-content: center; position: relative; height: 40px; padding: 0 10px; touch-action: none; cursor: grab; }
+  .sheet-grip span { width: auto; height: auto; border-radius: 0; background: none; }
+  .sheet-handle { border: 0; background: transparent; padding: 10px 28px; display: grid; place-items: center; }
+  .sheet-handle span { display: block; width: 48px !important; height: 5px !important; border-radius: 9px !important; background: rgba(11, 27, 51, 0.32) !important; }
+  .sheet-btns { position: absolute; right: 10px; top: 4px; display: flex; gap: 6px; }
+  .sheet-btn { width: 34px; height: 32px; border-radius: 10px; border: 1px solid rgba(11, 27, 51, 0.12); background: rgba(255, 255, 255, 0.85); color: var(--ink-2); display: grid; place-items: center; padding: 0; }
+  .sheet-btn .ms { font-size: 22px; width: auto !important; height: auto !important; background: none !important; }
+  .sheet-btn:disabled { opacity: 0.3; }
+  .panel.sheet-min { height: 150px; }
+  .panel-head { padding-top: 0; }
+
+  /* touch: the 3D view owns its gestures (drilling, tapping, orbiting) so the page never scrolls under a finger */
+  canvas { touch-action: none; }
+  input[type='range'] { min-height: 32px; }
+
+  /* nothing readable below 11 px on a phone */
+  .cite { font-size: 11px; }
+  .rail-txt small { font-size: 11px; }
+  .odonto-mid { font-size: 11px; }
+  .tooth-btn { font-size: 11.5px; }
+  .bar { height: 14px; }
+  .bar small { font-size: 11px; line-height: 1; }
+  .panel small { font-size: max(11px, 0.85em); }
+  .xray-tag { font-size: 11px; }
+}
+
+@media (max-width: 899px) {
+  /* home: the hero tooth sits in the top band and fades out before the headline, so text never runs over the roots */
+  .home-glow {
+    top: 64px; bottom: auto; height: 46vh; opacity: 0.95;
+    background-size: auto 112%; background-position: center 30%;
+    -webkit-mask-image: radial-gradient(ellipse 36% 52% at 50% 46%, #000 58%, transparent 100%);
+    mask-image: radial-gradient(ellipse 36% 52% at 50% 46%, #000 58%, transparent 100%);
+  }
+  .hero { margin-top: 33vh; }
+}
